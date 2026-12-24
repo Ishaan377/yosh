@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>our model in the browser</title><pre id="o">loading</pre>
+<script type="module">
+// Checks our own pointing model in a real browser: same worker, same shrinking as the app. ?set=egopoint
+import { fitFrame, START_AT } from '/src/core/pointer.ts'
+const set = new URLSearchParams(location.search).get('set') ?? 'egopoint', o = document.getElementById('o'), t0 = performance.now()
+const w = new Worker('/src/core/pointer.worker.ts', { type: 'module' }), next = () => new Promise((r) => { w.onmessage = (e) => r(e.data) })
+w.postMessage({ type: 'load' }); const ready = await next(); const R = { ready: ready.type, why: ready.why, loadMs: Math.round(performance.now() - t0), n: 0, found: 0, right: 0, ms: [] }
+const list = (await (await fetch(`/tests/fixtures/${set}/list.txt`)).text()).trim().split(/\s+/), tips = set === 'egopoint' ? await (await fetch('/tests/fixtures/egopoint/tips.json')).json() : null
+const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true })
+for (const [id, f] of list.entries()) {
+  const im = new Image(); im.src = `/tests/fixtures/${set}/${f}`; await im.decode(); const { width, height } = fitFrame(im.width, im.height); c.width = width; c.height = height; g.drawImage(im, 0, 0, width, height)
+  const { buffer } = g.getImageData(0, 0, width, height).data; w.postMessage({ type: 'frame', id, width, height, pixels: buffer }, [buffer]); const p = await next()
+  R.n++; R.ms.push(p.ms); if (p.score >= START_AT) { R.found++; if (!tips || Math.hypot((p.tip.x - tips[f].x / 1000) * im.width, (p.tip.y - tips[f].y / 1000) * im.height) / Math.max(im.width, im.height) < 0.06) R.right++ }
+  if (id % 20 === 0) o.textContent = id
+}
+R.ms = Math.round(R.ms.sort((a, b) => a - b)[R.ms.length >> 1]); window.P = R; o.textContent = JSON.stringify(R)
+</script>

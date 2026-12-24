@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><title>loading</title><style>body{margin:0;background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/24px 24px}</style>
+<script type="module">
+// window.make(seed) returns one random hand on a transparent background, with the true fingertip and knuckle.
+import * as THREE from 'three'
+import { makeHand, POSES } from './hand3d.js'
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); renderer.setClearColor(0, 0); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+document.body.append(renderer.domElement)
+const hands = { right: await makeHand(renderer, 'right'), left: await makeHand(renderer, 'left') }
+let s = 1; const rnd = () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }, span = (a, b) => a + (b - a) * rnd(), pick = (a) => a[Math.floor(rnd() * a.length)]
+const YES = ['point', 'point', 'point', 'pointLoose', 'pointLoose', 'pointThumbOut'], NO = ['open', 'relaxed', 'fist', 'peace', 'peace', 'three', 'rock', 'pinkyOut', 'thumbUp', 'thumbUp', 'callMe', 'callMe', 'pinch', 'pinch', 'flat', 'grip', 'grip', 'hook']
+/** kind: 'usual', 'wide' (a very wide lens, so the hand looks small) or 'other' (never pointing). */
+window.make = (seed, kind = 'usual') => {
+  s = Math.imul(seed, 2654435761) | 0
+  const yes = kind !== 'other' && rnd() < 0.7, name = pick(yes ? YES : NO), tall = rnd() < 0.5, [w, h] = tall ? [360, 480] : [480, 360]
+  renderer.setSize(w, h, false)
+  for (let tries = 0; tries < 60; tries++) {
+    const side = rnd() < 0.75 ? 'right' : 'left', sign = side === 'right' ? 1 : -1, hand = hands[side], tone = hand.dress(rnd)
+    const p = POSES[name], sway = name === 'relaxed' || name === 'grip' ? 14 : name === 'pointLoose' ? 10 : 6
+    hand.pose(Object.fromEntries(Object.entries(p).map(([f, a]) => [f, a.map((d) => d + span(-sway, sway))])))
+    const view = rnd(), fov = kind === 'wide' ? span(78, 108) : span(42, 78), distance = kind === 'wide' ? span(0.32, 0.72) : span(0.22, 0.75)
+    // Mostly the owner's own view; sometimes from above or from the side.
+    const [pitch, yaw, roll] = view < 0.72 ? [span(4, 85), sign * span(-45, 70), sign * span(-40, 60)] : view < 0.86 ? [span(-60, 10), sign * span(-50, 60), sign * span(-50, 50)] : [span(-20, 75), span(-115, 115), span(-90, 90)]
+    const half = Math.tan((fov * Math.PI) / 360) * distance, at = { pitch, yaw, roll, fov, distance, aspect: w / h, x: span(-0.9, 0.9) * half * (w / h), y: span(-1.1, 0.55) * half, bendUp: span(-32, 32), bendSide: span(-22, 22) }
+    const t = hand.draw(at), size = Math.hypot((t.tip.x - t.wrist.x) * w, (t.tip.y - t.wrist.y) * h)
+    if (t.tip.x < 0.02 || t.tip.x > 0.98 || t.tip.y < 0.02 || t.tip.y > 0.96 || t.knuckle.x < -0.05 || t.knuckle.x > 1.05 || t.knuckle.y > 1.04) continue
+    if (hand.clearance() < 0.13) continue
+    if (yes && !hand.seen('index-finger-tip') && !hand.seen('index-finger-phalanx-distal')) continue
+    if (yes && Math.hypot((t.tip.x - t.knuckle.x) * w, (t.tip.y - t.knuckle.y) * h) < 7) continue
+    return { seed, yes, name, side, tone, pitch: Math.round(pitch), view: view < 0.72 ? 'own' : view < 0.86 ? 'above' : 'side', w, h, size: Math.round(size), tip: [+t.tip.x.toFixed(4), +t.tip.y.toFixed(4)], knuckle: [+t.knuckle.x.toFixed(4), +t.knuckle.y.toFixed(4)], img: renderer.domElement.toDataURL('image/webp', 0.9).slice(23) }
+  }
+  return null
+}
+document.title = 'ready'
+</script>

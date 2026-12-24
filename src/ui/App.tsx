@@ -1,0 +1,40 @@
+import { useEffect, useState } from 'react'
+import { isMuted, setMuted } from '../core/sound.ts'
+import { HOME_LINE } from '../core/stations.ts'
+import { loadOwnLine } from '../core/store.ts'
+import type { Run } from '../core/ticket.ts'
+import { Done } from './Done.tsx'
+import { Home } from './Home.tsx'
+import { How } from './How.tsx'
+import { SoundIcon } from './icons.tsx'
+import { MorningTest } from './MorningTest.tsx'
+import { RunView } from './RunView.tsx'
+
+const here = () => window.location.hash.replace(/^#\/?/, '')
+
+export function App() {
+  const [place, setPlace] = useState(here)
+  const [last, setLast] = useState<Run | null>(null)
+  const [mute, setMute] = useState(isMuted)
+  useEffect(() => { const f = () => { setPlace(here()); window.scrollTo(0, 0) }; window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f) }, [])
+  const go = (to: string) => { window.location.hash = to ? `/${to}` : '/' }
+  const home = () => go('')
+  const own = place === 'own' ? loadOwnLine() : null
+  const finish = (r: Run) => { setLast(r); go('done') }
+  const live = place === 'run' || place === 'practice' || place === 'own'
+
+  return (
+    <>
+      {!live && (
+        <button className="mute" aria-pressed={mute} aria-label={mute ? 'Sound is off. Turn it on' : 'Sound is on. Turn it off'} onClick={() => { setMuted(!mute); setMute(!mute) }}><SoundIcon off={mute} /></button>
+      )}
+      {place === 'test' ? <MorningTest onBack={home} onPractice={() => go('practice')} />
+        : place === 'practice' ? <RunView key="practice" line={null} onDone={home} onLeave={home} />
+        : place === 'run' ? <RunView key="run" line={HOME_LINE} onDone={finish} onLeave={home} />
+        : own ? <RunView key="own" line={own} onDone={finish} onLeave={home} />
+        : place === 'done' && last ? <Done run={last} onHome={home} />
+        : place === 'how' ? <How onBack={home} />
+        : <Home go={go} />}
+    </>
+  )
+}

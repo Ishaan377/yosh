@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>gesture check</title><pre id="o">loading</pre>
+<script type="module">
+import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision'
+import { isPointing } from '/dev/stock-tracker.ts'
+const N = ['call','dislike','fist','four','like','mute','no_gesture','ok','one','palm','peace','peace_inverted','rock','stop','stop_inverted','three','three2','two_up','two_up_inverted']
+const det = await HandLandmarker.createFromOptions(await FilesetResolver.forVisionTasks('/tests/fixtures/vision'), { baseOptions: { modelAssetPath: '/tests/fixtures/vision/hand_landmarker.task', delegate: 'GPU' }, runningMode: 'IMAGE', numHands: 1 })
+const list = (await (await fetch('/tests/fixtures/hands/list.txt')).text()).trim().split(/\s+/), R = {}, miss = [], wrong = [], ms = []
+for (const f of list) {
+  const im = new Image(); im.src = '/tests/fixtures/hands/' + f; await im.decode()
+  const t = performance.now(), out = det.detect(im), hand = out.landmarks[0], world = out.worldLandmarks[0]; ms.push(performance.now() - t)
+  const k = N[+f.slice(0, 2)], r = (R[k] ??= { n: 0, hand: 0, pointing: 0 }), p = Boolean(world && isPointing(world))
+  r.n++; if (hand) r.hand++; if (p) r.pointing++
+  if (k === 'one' && hand && !p) miss.push(f); if (k !== 'one' && p) wrong.push(f)
+}
+window.H = { R, miss, wrong, ms: Math.round(ms.sort((a, b) => a - b)[ms.length >> 1]) }; document.getElementById('o').textContent = JSON.stringify(window.H)
+</script>

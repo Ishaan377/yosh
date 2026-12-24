@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><title>speech check</title><pre id="o">loading</pre>
+<script type="module">
+import { STATIONS } from '/src/core/stations.ts'
+import { phrasesFor, chooseCall } from '/src/core/fit.ts'
+const w = new Worker('/src/core/listen.worker.ts', { type: 'module' }), o = document.getElementById('o')
+const once = (f) => new Promise((r) => { const h = (e) => { if (f(e.data)) { w.removeEventListener('message', h); r(e.data) } }; w.addEventListener('message', h) })
+const t0 = performance.now(); w.postMessage({ type: 'load' }); await once((d) => d.type === 'ready' || d.type === 'failed')
+window.loadMs = Math.round(performance.now() - t0)
+const tsv = async (f) => (await (await fetch('/tests/fixtures/speech-all/' + f)).text()).trim().split(/\r?\n/).map((l) => l.replace(/\uFEFF/g, '').split('\t'))
+const ctx = new OfflineAudioContext(1, 16000, 16000)
+const clip = async (i, noise) => { const a = (await ctx.decodeAudioData(await (await fetch(`/tests/fixtures/speech-all/${i}.wav`)).arrayBuffer())).getChannelData(0).slice(); for (let k = 0; k < a.length; k++) a[k] += (Math.random() * 2 - 1) * noise; return a }
+const own = { 'Stove off': 'stove', 'Tap off': 'tap', 'Lights off': 'lamp', 'Door locked': 'door', 'Window closed': 'window', 'Plug out': 'plug', 'Gas off': 'stove', 'The stove is off': 'stove', 'Stove on': 'stove', 'Door open': 'door' }
+const R = { quiet: { match: 0, of: 0, oppCaught: 0, opp: 0, oppPassed: 0 }, noisy: { match: 0, of: 0, oppCaught: 0, opp: 0, oppPassed: 0 }, chatter: { clips: 0, falseMatch: [], falseStop: [] }, ms: [] }
+const ask = async (i, noise, s) => { const { list, kinds } = phrasesFor(s), t = performance.now(); w.postMessage({ type: 'hear', id: +i, audio: await clip(i, noise), phrases: list }); const r = await once((d) => d.type === 'text' || d.type === 'failed'); R.ms.push(performance.now() - t); return [chooseCall(kinds, r.fit ?? [], r.best), r.text] }
+for (const [k, noise] of [['quiet', 0], ['noisy', 0.02]]) for (const [i, call] of await tsv('list.tsv')) {
+  if (!own[call]) continue
+  const [c] = await ask(i, noise, STATIONS[own[call]]), x = R[k]
+  if (call === 'Stove on' || call === 'Door open') { x.opp++; if (c === 'contradiction') x.oppCaught++; if (c === 'match') x.oppPassed++ } else { x.of++; if (c === 'match') x.match++ }
+  o.textContent = k + i
+}
+for (const [i, say] of await tsv('chatter.tsv')) for (const s of [STATIONS.stove, STATIONS.door]) { const [c, t] = await ask(i, 0.005, s); R.chatter.clips++; if (c === 'match') R.chatter.falseMatch.push(`${say} -> ${s.id} (${t})`); if (c === 'contradiction') R.chatter.falseStop.push(`${say} -> ${s.id}`); o.textContent = 'chatter' + i }
+R.ms = Math.round(R.ms.sort((a, b) => a - b)[R.ms.length >> 1]); window.R = R; o.textContent = JSON.stringify(R)
+</script>

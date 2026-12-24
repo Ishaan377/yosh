@@ -1,0 +1,4 @@
+* text=auto eol=lf
+public/models/** -text -diff
+*.glb binary
+*.png binary

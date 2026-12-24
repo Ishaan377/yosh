@@ -1,0 +1,27 @@
+body { overflow: hidden; background: #000 }
+.film { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-size: 34px; color: var(--ink); line-height: 1.35 }
+.film *, .film *::before, .film *::after { animation: none !important; transition: none !important }
+.film .set { position: absolute; inset: 0; overflow: hidden }
+.film h1 { font-size: 108px; line-height: 1.08; max-width: 980px }
+.film h2 { font-size: 66px; line-height: 1.12; max-width: 900px }
+.film .left { position: absolute; left: 130px; top: 0; height: 940px; width: 900px; display: grid; align-content: center; gap: 34px }
+.film .phone { position: absolute; background: var(--ink); border-radius: 62px; padding: 15px }
+.film .phone img { display: block; width: 100%; height: 100%; border-radius: 48px; object-fit: cover }
+.film .caption { position: absolute; left: 50%; bottom: 40px; translate: -50% 0; background: var(--ink); color: #fff; border-radius: 18px; padding: 12px 30px; font-weight: 800; font-size: 34px; line-height: 1.3; max-width: 1500px; text-align: center; text-wrap: balance }
+.film .bubble { position: absolute; background: #fff; color: var(--ink); border-radius: 34px; padding: 20px 38px; font-weight: 900; font-size: 58px; white-space: nowrap }
+.film .bubble::after { content: ''; position: absolute; right: 44px; bottom: -26px; border: 14px solid transparent; border-top-color: #fff; border-right-color: #fff }
+.film .bubble.from-left::after { right: auto; left: 60px; border: 14px solid transparent; border-top-color: #fff; border-left-color: #fff }
+.film .paving { position: absolute; left: 0; right: 0; bottom: 0; height: 214px; border-top: 8px solid var(--ink); background-image: radial-gradient(circle at center, var(--platform-dark) 0 19px, transparent 20px); background-size: 66px 66px }
+.film .row { display: flex; align-items: center; gap: 30px; font-weight: 900; font-size: 78px; line-height: 1 }
+.film .light { width: 116px; height: 116px; border-radius: 50%; display: grid; place-items: center; background: #34425f; color: #b9c5da }
+.film .light svg { width: 60px; height: 60px }
+.film .light.on { background: #25d07d; color: var(--ink) }
+.film .dots { display: grid; grid-template-columns: repeat(27, 1fr); gap: 15px; width: 1500px }
+.film .dots span { aspect-ratio: 1; border-radius: 50%; background: #c3cfda }
+.film .chip { background: #fff; border-radius: 40px; padding: 14px 34px; font-weight: 800; font-size: 44px; width: max-content }
+.film .card { position: absolute; width: 760px; height: 700px; border-radius: 44px; overflow: hidden; background: #fff }
+.film .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.film .tile { position: absolute; border-radius: 26px; overflow: hidden }
+.film .tile img { width: 100%; height: 100%; object-fit: cover }
+.film .seal { font-size: 34px }
+.film .credits { position: absolute; left: 130px; right: 130px; bottom: 34px; font-size: 21px; color: var(--ink); font-weight: 500; max-width: none; line-height: 1.45 }

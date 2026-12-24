@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>is the hand found?</title><pre id="o">loading</pre>
+<script type="module">
+// How often does the stock tracker find a hand, and read it as pointing, in a folder of photos? ?set=egopoint&modes=CPU:0.5,CPU:0.3
+import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision'
+import { isPointing } from '/dev/stock-tracker.ts'
+const q = new URLSearchParams(location.search), set = q.get('set') ?? 'egopoint', files = await FilesetResolver.forVisionTasks('/tests/fixtures/vision'), R = {}, T = {}
+for (const m of (q.get('modes') ?? 'GPU:0.5,CPU:0.5,CPU:0.2').split(',')) { const [d, c] = m.split(':'); T[m] = await HandLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: '/tests/fixtures/vision/hand_landmarker.task', delegate: d }, runningMode: 'IMAGE', numHands: 2, minHandDetectionConfidence: +c, minHandPresenceConfidence: +c }); R[m] = { n: 0, found: 0, tipRight: 0, pointing: 0, pointingAndTipRight: 0 } }
+const tips = set === 'egopoint' ? await (await fetch('/tests/fixtures/egopoint/tips.json')).json() : null
+const list = (await (await fetch(`/tests/fixtures/${set}/list.txt`)).text()).trim().split(/\s+/)
+for (const f of list) { const im = new Image(); im.src = `/tests/fixtures/${set}/${f}`; await im.decode(); for (const m in T) { const o = T[m].detect(im); R[m].n++; if (o.landmarks[0]) R[m].found++; const near = (l) => !tips || Math.hypot((l[8].x - tips[f].x / 1000) * im.width, (l[8].y - tips[f].y / 1000) * im.height) / Math.max(im.width, im.height) < 0.06; if (o.landmarks.some(near)) R[m].tipRight++; if (o.worldLandmarks.some((w) => isPointing(w))) R[m].pointing++; if (o.worldLandmarks.some((w, i) => isPointing(w) && near(o.landmarks[i]))) R[m].pointingAndTipRight++ } document.getElementById('o').textContent = f }
+window.F = R; document.getElementById('o').textContent = JSON.stringify(R)
+</script>

@@ -1,0 +1,174 @@
+:root {
+  --platform: #ffc91f; --platform-dark: #eab000; --ink: #16233f; --ink-soft: #46536d; --enamel: #ffffff; --concrete: #e6ecf1;
+  --go: #00a35b; --go-deep: #0a7a4b; --stop: #dc3226; --caution: #ffb400;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Arial Rounded MT Bold', sans-serif;
+  font-weight: 500; color: var(--ink); background: var(--platform); line-height: 1.6; -webkit-text-size-adjust: 100%;
+}
+*, *::before, *::after { box-sizing: border-box }
+body { margin: 0; min-height: 100dvh; background: var(--enamel); font-size: 1.0625rem }
+::selection { background: var(--ink); color: var(--platform) }
+h1, h2 { font-weight: 900; line-height: 1.12; letter-spacing: -.015em; text-wrap: balance; margin: 0 }
+h1 { font-size: clamp(2.1rem, 8.4vw, 3.9rem) }
+h2 { font-size: clamp(1.55rem, 5vw, 2.1rem) }
+p { margin: 0; max-width: 62ch; text-wrap: pretty }
+a { color: inherit; font-weight: 800; text-decoration-thickness: .13em; text-underline-offset: .2em; text-decoration-color: var(--go) }
+.lead { font-size: 1.16rem; line-height: 1.55 }
+strong { font-weight: 800 }
+
+button { font: inherit; font-weight: 800; color: inherit; background: none; border: 0; cursor: pointer; border-radius: 14px; -webkit-tap-highlight-color: transparent; touch-action: manipulation }
+:focus-visible { outline: 4px solid var(--go); outline-offset: 3px; border-radius: 14px }
+.big { background: var(--ink); color: #fff; padding: .85rem 1.5rem; font-size: 1.12rem; min-height: 56px; transition: background .2s, transform .16s var(--ease) }
+.second { padding: .8rem 1.4rem; min-height: 56px; border: 3px solid var(--ink); transition: background .2s, transform .16s var(--ease) }
+.text { padding: .6rem 0; min-height: 44px; text-align: left; text-decoration: underline; text-decoration-thickness: .12em; text-underline-offset: .22em }
+.big:active, .second:active, .stop:active { transform: scale(.97) }
+.big:disabled { background: var(--ink-soft); cursor: progress }
+@media (hover: hover) { .big:hover:not(:disabled) { background: var(--go-deep) } .second:hover { background: #ffffff80 } .text:hover { color: var(--go-deep) } .ideas button:hover { background: var(--platform) } }
+.back { display: inline-flex; align-items: center; gap: .25rem; min-height: 48px; padding: .4rem .7rem .4rem .1rem; justify-self: start }
+.mute { position: absolute; top: max(.6rem, env(safe-area-inset-top)); right: .7rem; z-index: 5; width: 48px; height: 48px; display: grid; place-items: center }
+
+/* Home */
+.hero { background: var(--platform); padding: 4.2rem 1.25rem 0; display: grid; gap: .5rem; overflow: hidden }
+.hero-text { display: grid; gap: 1.1rem; justify-items: start }
+.hero-buttons { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .3rem }
+.hero-shingo { width: min(66vw, 300px); justify-self: end; margin-bottom: -15px }
+.hero h1 span { display: inline-block }
+.paving { height: 71px; background-clip: padding-box; background-origin: padding-box; background-color: var(--platform); background-image: radial-gradient(circle at center, var(--platform-dark) 0 9.500px, transparent 10.500px); background-size: 33px 33px; background-position: 0 0; border-top: 5px solid var(--ink) }
+.line-card { background: var(--concrete); padding: 3rem 1.25rem; display: grid; gap: 2rem }
+.line-card > div { display: grid; gap: .9rem; justify-items: start }
+.route { list-style: none; margin: 0; padding: 0; position: relative }
+.route::before { content: ''; position: absolute; left: 13px; top: 26px; bottom: 26px; width: 10px; background: var(--go) }
+.route li { display: grid; grid-template-columns: 36px 1fr; align-items: center; gap: .8rem; min-height: 62px; position: relative }
+.route strong { font-size: 1.35rem; font-weight: 900 }
+.stop-dot { width: 36px; height: 36px; border-radius: 50%; background: #fff; border: 8px solid var(--ink) }
+.did, .why { padding: 3rem 1.25rem; display: grid; gap: 1rem; justify-items: start }
+.why { background: var(--ink); color: #fff; --ink-soft: #c3cfe4; padding-bottom: 4rem }
+.why a { text-decoration-color: var(--platform) }
+.why .text:hover { color: var(--platform) }
+.why :focus-visible { outline-color: var(--platform) }
+.answers { list-style: none; padding: 0; margin: 0; width: 100%; max-width: 40rem }
+.answers li + li { border-top: 3px solid var(--concrete) }
+.answers button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 60px; padding: .4rem 0; text-align: left; font-size: 1.12rem }
+.answers button:disabled { cursor: default; color: var(--ink-soft) }
+.answers button:not(:disabled) span { color: var(--go-deep); text-decoration: underline; text-underline-offset: .2em }
+.proof { display: grid; grid-template-columns: auto auto; gap: 1rem; align-items: center; justify-content: start; background: var(--concrete); border-radius: 18px; padding: 1rem; max-width: 40rem }
+.proof img { width: 130px; border-radius: 10px; display: block }
+.proof p { grid-column: 1 / -1 }
+.proof .seal { position: static; transform: rotate(-6deg); font-size: .62rem }
+.calm { background: var(--platform); border-radius: 14px; padding: .9rem 1.1rem }
+
+/* Make your own line */
+.own { padding: 3rem 1.25rem; display: grid; gap: 2rem }
+.own-ask { display: grid; gap: .9rem; justify-items: start; align-content: start }
+.own .name-it { width: 100%; max-width: 34rem; grid-template-columns: 1fr }
+@media (min-width: 520px) { .own .name-it { grid-template-columns: 1fr auto } }
+.ideas { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem }
+.ideas button { min-height: 44px; padding: .4rem 1rem; background: var(--concrete); border-radius: 22px; transition: background .2s }
+.own-line { display: grid; gap: .8rem; justify-items: start; background: var(--concrete); border-radius: 22px; padding: 1.3rem 1.2rem 1rem; animation: arrive .5s var(--ease) }
+.own-line .route { width: 100% }
+@keyframes arrive { from { opacity: 0; transform: translateY(14px) } }
+h3 { font-size: 1.5rem; font-weight: 900; line-height: 1.15; margin: 0 }
+
+/* Pages */
+.page { max-width: 40rem; margin: 0 auto; padding: max(.9rem, env(safe-area-inset-top)) 1.25rem 3rem; display: grid; gap: 1rem; align-content: start; min-height: 100dvh }
+.before-shingo { width: 148px; justify-self: center }
+.before .big, .done .big { width: 100% }
+.plain { margin: 0; padding-left: 1.15rem; display: grid; gap: .5rem }
+.plain ::marker { color: var(--go) }
+.problem { background: var(--stop); color: #fff; border-radius: 14px; padding: .9rem 1.1rem; font-weight: 800 }
+.keys { color: var(--ink-soft); font-size: .97rem }
+@media (hover: none) { .keys { display: none } }
+.how h2 { margin-top: 1.4rem }
+.signals { margin: .3rem 0 0; display: grid; gap: 1rem }
+.signals div { display: grid; grid-template-columns: 4.6rem 1fr; gap: .8rem }
+.signals dt { font-weight: 900; font-size: 1.25rem; line-height: 1.3 }
+.signals dd { margin: 0 }
+.table-wrap { overflow-x: auto }
+table { border-collapse: collapse; width: 100% }
+th, td { text-align: left; padding: .7rem .9rem .7rem 0; border-bottom: 3px solid var(--concrete); vertical-align: top }
+td:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 800; padding-right: 0 }
+
+/* Morning test */
+.morning { gap: .8rem }
+.morning-day { font-weight: 900; font-size: 1.25rem; padding: .5rem 3rem .2rem 0; font-variant-numeric: tabular-nums }
+.hall-frame { position: relative; border-radius: 18px; overflow: hidden; background: var(--concrete); width: min(100%, 62dvh); justify-self: center }
+.hall { display: block; width: 100%; height: auto }
+.fuse { height: 12px; border-radius: 6px; background: var(--concrete); overflow: hidden }
+.fuse span { display: block; height: 100%; background: var(--go); transform-origin: left; animation: fuse linear forwards }
+@keyframes fuse { to { transform: scaleX(0) } }
+.morning-buttons { display: grid; grid-template-columns: 1fr 2fr; gap: .7rem }
+.stop { background: var(--stop); color: #fff; min-height: 64px; font-size: 1.12rem; transition: transform .16s var(--ease) }
+.morning-buttons .big { min-height: 64px }
+.found { position: absolute; width: 27%; aspect-ratio: 1; border: 7px solid var(--stop); border-radius: 50%; translate: -50% -50%; animation: found .6s var(--ease) both }
+@keyframes found { from { scale: 2.400; opacity: 0 } }
+
+/* Live run */
+.live { position: fixed; inset: 0; background: var(--ink); overflow: hidden; display: flex; flex-direction: column; justify-content: space-between }
+.live video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.mirrored { transform: scaleX(-1) }
+.ring { position: absolute; width: 96px; height: 96px; margin: -48px 0 0 -48px; border: 8px solid var(--platform); border-radius: 50%; outline: 3px solid var(--ink); pointer-events: none; transition: left .09s linear, top .09s linear }
+.live-top { position: relative; display: grid; grid-template-columns: auto 1fr; gap: .5rem; align-items: start; padding: max(.7rem, env(safe-area-inset-top)) .8rem 0; width: 100%; max-width: 34rem; margin: 0 auto }
+.live-top .back { background: #fff; padding: 0; width: 52px; height: 52px; display: grid; place-items: center }
+.sign { background: var(--enamel); border-radius: 12px; overflow: hidden; text-align: center }
+.sign-name { font-size: 1.85rem; font-weight: 900; line-height: 1.1; padding: .5rem .6rem .45rem; max-width: none; text-transform: capitalize; overflow-wrap: anywhere }
+.sign-band { height: 16px; background: var(--go); display: grid; place-items: center; position: relative }
+.sign-here { width: 16px; height: 16px; background: var(--platform) }
+.sign-near { display: grid; grid-template-columns: 1fr auto 1fr; gap: .5rem; padding: .15rem .8rem .3rem; font-size: .97rem; min-height: 1.9rem }
+.sign-near span:first-child { text-align: left } .sign-near span:last-child { text-align: right }
+.sign-count { color: var(--ink-soft); font-variant-numeric: tabular-nums }
+.deck { position: relative; background: var(--platform); border-radius: 26px 26px 0 0; padding: 1.15rem 1.2rem max(1.2rem, env(safe-area-inset-bottom)); display: grid; gap: .8rem; width: 100%; max-width: 34rem; margin: 0 auto; transition: background .25s }
+.is-stopped .deck { background: var(--stop); color: #fff }
+.is-stamped .deck { background: #7fdcae }
+.deck-shingo { position: absolute; right: .8rem; bottom: calc(100% - 16px); width: 104px }
+.deck-say { font-size: 1.42rem; font-weight: 900; line-height: 1.22; min-height: 2.44em; display: flex; align-items: center }
+.deck-stop { display: grid; gap: .8rem }
+.deck-stop .big { background: #fff; color: var(--ink) } .deck-stop .text { text-align: center }
+.deck-stop :focus-visible { outline-color: var(--platform) }
+.deck-ear { font-size: 1rem; text-align: center; max-width: none }
+.lamps { list-style: none; margin: 0; padding: .7rem .9rem; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--ink); color: #fff; border-radius: 20px }
+.lamp { display: grid; justify-items: center; gap: .3rem; font-weight: 800 }
+.lamp span { width: 62px; height: 62px; border-radius: 50%; background: #34425f; color: #b9c5da; display: grid; place-items: center; transition: background .2s, color .2s }
+.lamp svg { width: 32px; height: 32px }
+.lamp.on span { background: #25d07d; color: var(--ink); animation: lit .4s var(--ease) }
+.lamp.busy span { background: var(--caution); color: var(--ink); animation: blink .8s steps(2, jump-none) infinite }
+.lamp.dim span { background: #34425f; color: var(--caution) }
+@keyframes lit { from { transform: scale(1.250) } }
+@keyframes blink { to { background: #7a5a10 } }
+.name-it { display: grid; grid-template-columns: 1fr auto; gap: .5rem .6rem; align-items: center }
+.name-it label { grid-column: 1 / -1; font-weight: 800 }
+.name-it input { font: inherit; font-weight: 800; color: var(--ink); min-height: 56px; border: 3px solid var(--ink); border-radius: 14px; padding: .4rem 1rem; background: #fff; min-width: 0; caret-color: var(--go) }
+.name-it input::placeholder { color: var(--ink-soft) }
+
+/* The stamp, like the ones travellers collect at Japanese stations */
+.seal { --c: var(--go-deep); width: 13em; height: 13em; border-radius: 50%; border: .55em solid var(--c); color: var(--c); background: #fff; display: grid; align-content: center; justify-items: center; gap: .25em; position: relative; text-align: center }
+.seal::before { content: ''; position: absolute; inset: .45em; border: .16em solid var(--c); border-radius: 50% }
+.seal strong { font-size: 2.05em; font-weight: 900; line-height: 1; text-transform: capitalize; max-width: 5.2em; overflow-wrap: anywhere }
+.seal-top, .seal-time { font-size: .95em; font-weight: 800; font-variant-numeric: tabular-nums }
+.seal.alone { --c: #9a5b00; border-style: dashed }
+.live > .seal { position: absolute; left: 50%; top: 41%; font-size: 1.15rem; translate: -50% -50%; rotate: -9deg; animation: thunk .42s cubic-bezier(.2, 1.5, .4, 1) both }
+@keyframes thunk { from { scale: 2.600; opacity: 0; filter: blur(5px) } 55% { opacity: 1; filter: none } }
+.ticket { background: var(--platform); border-radius: 18px; padding: 1.1rem 1.1rem 1.4rem; -webkit-mask: radial-gradient(circle 12px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 12px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat; mask: radial-gradient(circle 12px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 12px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat }
+.ticket-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem 1rem; padding-bottom: .9rem }
+.ticket-head strong { font-size: 1.3rem; font-weight: 900 }
+.ticket-seals { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: .8rem; justify-items: center }
+.ticket-seals .seal { font-size: .58rem } .ticket-seals .seal:nth-child(odd) { rotate: -5deg } .ticket-seals .seal:nth-child(even) { rotate: 4deg }
+
+.hero-shingo .shingo-arm { transform-origin: 170px 178px; animation: call 3.6s var(--ease) infinite }
+@keyframes call { 0%, 62%, 100% { transform: rotate(0) } 10%, 40% { transform: rotate(-11deg) } }
+.shingo-eyes { transform-origin: 115px 146px; animation: wink 5s infinite }
+@keyframes wink { 0%, 95%, 100% { transform: scaleY(1) } 97.500% { transform: scaleY(.1) } }
+
+@media (min-width: 860px) {
+  .hero { grid-template-columns: 1.25fr 1fr; align-items: end; padding: 5rem max(3rem, calc((100vw - 1080px) / 2)) 0; min-height: min(78dvh, 700px) }
+  .hero-text { align-self: center; padding-bottom: 3rem; gap: 1.4rem }
+  .hero-shingo { width: min(38vw, 500px); justify-self: center }
+  .hero h1 { white-space: nowrap; font-size: clamp(3.2rem, 5.500vw, 5rem) } .hero h1 span { display: block }
+  .line-card { grid-template-columns: 1fr 1fr; align-items: center; gap: 4rem; padding: 5rem max(3rem, calc((100vw - 1080px) / 2)) }
+  .own { grid-template-columns: 1fr 1fr; align-items: start; gap: 4rem; padding: 4.5rem max(3rem, calc((100vw - 1080px) / 2)) 1rem }
+  .did, .why { padding: 4.5rem max(3rem, calc((100vw - 1080px) / 2)) }
+  .page { padding-top: 2.2rem }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-shingo .shingo-arm, .shingo-eyes, .own-line, .found, .live > .seal, .lamp.on span { animation: none }
+  .lamp.busy span { animation: none }
+}

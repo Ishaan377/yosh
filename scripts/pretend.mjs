@@ -1,0 +1,55 @@
+// Runs the real app from start to finish against a pretend camera and microphone, with the real on-device models and the live photo check.
+// node scripts/pretend.mjs <folder with .mjpeg and .wav files> <output folder> [case ...]      (needs `npm run dev`)
+import { chromium } from '@playwright/test'
+import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs'
+const [cam, out, ...only] = process.argv.slice(2), URL_ = process.env.YOSH_URL ?? 'http://localhost:4310'
+const END = '.is-stamped, .is-stopped'
+const CASES = {
+  'stove-off': { path: '/#/run', audio: 'stove_off', want: 'is-stamped' },
+  'stove-on': { path: '/#/run', audio: 'stove_off', want: 'is-stopped' },
+  'slip': { path: '/#/run', video: 'stove-off', audio: 'stove_on', want: 'is-stopped' },
+  'practice': { path: '/#/practice', video: 'tap-off', audio: 'tap_off', want: 'is-stamped' },
+}
+const phone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ['camera', 'microphone'], channel: 'chrome' }
+const args = (video, audio) => ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', ...(video ? [`--use-file-for-fake-video-capture=${cam}/${video}.mjpeg`, `--use-file-for-fake-audio-capture=${cam}/${audio}.wav`] : [])]
+mkdirSync(out, { recursive: true })
+
+// Load both models once, then copy that browser profile for every case.
+const base = `${out}/profile`
+if (!existsSync(`${base}/ready`)) {
+  const c = await chromium.launchPersistentContext(base, { ...phone, args: args() }), p = await c.newPage(); await p.goto(URL_ + '/#/practice')
+  await p.getByRole('button', { name: 'Turn on camera and microphone' }).click(); await p.waitForFunction(() => /Listening|I heard/.test(document.querySelector('.deck')?.textContent ?? ''), null, { timeout: 100_000 }); await c.close(); mkdirSync(`${base}/ready`)
+}
+const run = async (name) => {
+  const c = CASES[name], log = [], dir = `${out}/profile-${name}`; rmSync(dir, { recursive: true, force: true }); cpSync(base, dir, { recursive: true })
+  const ctx = await chromium.launchPersistentContext(dir, { ...phone, args: args(c.video ?? name, c.audio) }), p = await ctx.newPage(), t0 = Date.now(), at = () => ((Date.now() - t0) / 1000).toFixed(1)
+  p.on('pageerror', (e) => log.push('PAGE ' + e.message.slice(0, 160))); p.on('console', (m) => m.type() === 'error' && log.push('CONSOLE ' + m.text().slice(0, 160)))
+  p.on('response', async (r) => { if (r.url().endsWith('/api/look')) log.push(`${at()}s photo check ${r.status()} ${(await r.text().catch(() => '')).slice(0, 120)}`) })
+  let ok = false
+  try {
+    await p.goto(URL_ + c.path); await p.getByRole('button', { name: 'Turn on camera and microphone' }).click(); await p.locator('.live').waitFor()
+    await p.locator('.ring').waitFor({ timeout: 25_000 }); log.push(`${at()}s finger found`); await p.screenshot({ path: `${out}/${name}-1.png` })
+    await p.waitForFunction((s) => document.querySelector(s), END, { timeout: 30_000 }); await p.waitForTimeout(450); await p.screenshot({ path: `${out}/${name}-2.png` })
+    const got = await p.locator('.live').getAttribute('class'); ok = got.includes(c.want); log.push(`${at()}s ${got} | ${(await p.locator('.deck').innerText()).replace(/\s+/g, ' ').slice(0, 170)}`)
+  } catch (e) { log.push(`${at()}s gave up: ${e.message.split('\n')[0]}`, (await p.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 200)); await p.screenshot({ path: `${out}/${name}-x.png` }).catch(() => {}) }
+  await ctx.close(); rmSync(dir, { recursive: true, force: true }); return `${ok ? 'PASS' : 'FAIL'} ${name}\n   ${log.join('\n   ')}`
+}
+/** The whole home line, then the ticket, then "Did I really?". */
+const whole = async () => {
+  const log = [], dir = `${out}/profile-home`; rmSync(dir, { recursive: true, force: true }); cpSync(base, dir, { recursive: true })
+  const ctx = await chromium.launchPersistentContext(dir, { ...phone, args: args('home', 'home') }), p = await ctx.newPage(), t0 = Date.now(), at = () => ((Date.now() - t0) / 1000).toFixed(1); let ok = false
+  p.on('pageerror', (e) => log.push('PAGE ' + e.message.slice(0, 160))); p.on('console', (m) => m.type() === 'error' && log.push('CONSOLE ' + m.text().slice(0, 160)))
+  p.on('response', async (r) => { if (r.url().endsWith('/api/look')) log.push(`${at()}s photo check ${r.status()} ${(await r.text().catch(() => '')).slice(0, 120)}`) })
+  try {
+    await p.goto(URL_ + '/#/run'); await p.getByRole('button', { name: 'Turn on camera and microphone' }).click(); await p.locator('.live').waitFor()
+    for (let i = 1; i <= 4; i++) {
+      await p.waitForFunction(([s, n]) => document.querySelector(s) && document.querySelector('.sign-count')?.textContent.startsWith(String(n)), [END, i], { timeout: 45_000 }); await p.waitForTimeout(500); await p.screenshot({ path: `${out}/home-${i}.png` })
+      log.push(`${at()}s ${await p.locator('.sign-name').innerText()}: ${(await p.locator('.deck-say').innerText())}`); if (await p.locator('.is-stopped').count()) { await p.getByRole('button', { name: 'Stamp my check' }).click() }
+    }
+    await p.locator('.ticket').waitFor({ timeout: 15_000 }); await p.waitForTimeout(600); await p.screenshot({ path: `${out}/home-5.png`, fullPage: true }); log.push(`${at()}s ${(await p.locator('.done .lead').innerText())}`)
+    await p.getByRole('button', { name: 'Done' }).click(); await p.locator('.did').scrollIntoViewIfNeeded(); await p.locator('.answers button').first().click(); await p.locator('.proof img').waitFor(); await p.waitForTimeout(400); await p.locator('.did').screenshot({ path: `${out}/home-6.png` }); ok = true
+  } catch (e) { log.push(`${at()}s gave up: ${e.message.split('\n')[0]}`, (await p.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 200)); await p.screenshot({ path: `${out}/home-x.png` }).catch(() => {}) }
+  await ctx.close(); rmSync(dir, { recursive: true, force: true }); return `${ok ? 'PASS' : 'FAIL'} home\n   ${log.join('\n   ')}`
+}
+if (only.includes('home')) { console.log(await whole()); only.splice(only.indexOf('home'), 1); if (!only.length) process.exit(0) }
+for (const r of await Promise.all((only.length ? only : Object.keys(CASES)).map(run))) console.log(r)
