@@ -9,7 +9,7 @@ let worker: Worker | undefined
 const RATE = 16_000
 
 /** Listens for short phrases and scores each one on this device against the phrases we expect. */
-export function useVoice(stream: MediaStream | null, phrases: () => string[], onHeard: (h: Heard) => void) {
+export function useVoice(input: ((ctx: AudioContext) => AudioNode) | null, phrases: () => string[], onHeard: (h: Heard) => void) {
   const [status, setStatus] = useState<VoiceStatus>({ state: 'off' })
   const cb = useRef({ phrases, onHeard })
   cb.current = { phrases, onHeard }
@@ -22,7 +22,7 @@ export function useVoice(stream: MediaStream | null, phrases: () => string[], on
   }, [])
 
   useEffect(() => {
-    if (!stream || stream.getAudioTracks().length === 0) return
+    if (!input) return
     load()
     const w = worker!
     let busy = false, id = 0, gone = false
@@ -37,6 +37,7 @@ export function useVoice(stream: MediaStream | null, phrases: () => string[], on
 
     const ctx = new AudioContext(), resample = createResampler(ctx.sampleRate, RATE)
     void ctx.resume()
+    const source = input(ctx)
     const splitter = createSplitter(RATE, (audio) => {
       if (busy) return
       busy = true
@@ -47,10 +48,10 @@ export function useVoice(stream: MediaStream | null, phrases: () => string[], on
       if (gone) return
       node = new AudioWorkletNode(ctx, 'tap')
       node.port.onmessage = (e: MessageEvent<Float32Array>) => splitter.push(resample(e.data))
-      ctx.createMediaStreamSource(stream).connect(node)
+      source.connect(node)
     }).catch(() => { if (!gone) setStatus({ state: 'failed' }) })
     return () => { gone = true; w.removeEventListener('message', onMessage); node?.disconnect(); void ctx.close() }
-  }, [stream, load])
+  }, [input, load])
 
   return { status, load }
 }

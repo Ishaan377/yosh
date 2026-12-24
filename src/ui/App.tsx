@@ -14,14 +14,14 @@ const here = () => window.location.hash.replace(/^#\/?/, '')
 
 export function App() {
   const [place, setPlace] = useState(here)
-  const [last, setLast] = useState<Run | null>(null)
+  const [last, setLast] = useState<{ run: Run; sample: boolean } | null>(null)
   const [mute, setMute] = useState(isMuted)
   useEffect(() => { const f = () => { setPlace(here()); window.scrollTo(0, 0) }; window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f) }, [])
   const go = (to: string) => { window.location.hash = to ? `/${to}` : '/' }
   const home = () => go('')
   const own = place === 'own' ? loadOwnLine() : null
-  const finish = (r: Run) => { setLast(r); go('done') }
-  const live = place === 'run' || place === 'practice' || place === 'own'
+  const finish = (run: Run) => { setLast({ run, sample: place === 'sample' }); go('done') }
+  const live = ['run', 'practice', 'own', 'sample'].includes(place)
 
   return (
     <>
@@ -31,8 +31,9 @@ export function App() {
       {place === 'test' ? <MorningTest onBack={home} onPractice={() => go('practice')} />
         : place === 'practice' ? <RunView key="practice" line={null} onDone={home} onLeave={home} />
         : place === 'run' ? <RunView key="run" line={HOME_LINE} onDone={finish} onLeave={home} />
+        : place === 'sample' ? <RunView key="sample" line={HOME_LINE} sample onDone={finish} onLeave={home} />
         : own ? <RunView key="own" line={own} onDone={finish} onLeave={home} />
-        : place === 'done' && last ? <Done run={last} onHome={home} />
+        : place === 'done' && last ? <Done run={last.run} onHome={home} onReal={last.sample ? () => go('run') : undefined} />
         : place === 'how' ? <How onBack={home} />
         : <Home go={go} />}
     </>

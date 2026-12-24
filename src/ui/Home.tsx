@@ -28,6 +28,7 @@ export function Home({ go }: { go: (to: string) => void }) {
             <button className="big" onClick={() => go('practice')}>Try it with your camera</button>
             <button className="second" onClick={() => go('test')}>Take the 30-second test</button>
           </div>
+          <button className="text" onClick={() => go('sample')}>No camera handy? Watch a sample run</button>
         </div>
         <Shingo pose="point" className="hero-shingo" />
       </section>

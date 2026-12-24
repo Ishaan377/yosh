@@ -51,5 +51,20 @@ const whole = async () => {
   } catch (e) { log.push(`${at()}s gave up: ${e.message.split('\n')[0]}`, (await p.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 200)); await p.screenshot({ path: `${out}/home-x.png` }).catch(() => {}) }
   await ctx.close(); rmSync(dir, { recursive: true, force: true }); return `${ok ? 'PASS' : 'FAIL'} home\n   ${log.join('\n   ')}`
 }
+/** The sample run needs no camera or microphone at all: it is what a visitor sees. */
+const sample = async () => {
+  const b = await chromium.launch({ channel: 'chrome', args: ['--autoplay-policy=user-gesture-required'] }), c = await b.newContext({ viewport: phone.viewport, deviceScaleFactor: 2 }), p = await c.newPage(), log = [], t0 = Date.now(), at = () => ((Date.now() - t0) / 1000).toFixed(1); let ok = false
+  p.on('pageerror', (e) => log.push('PAGE ' + e.message.slice(0, 160))); p.on('console', (m) => m.type() === 'error' && log.push('CONSOLE ' + m.text().slice(0, 160)))
+  p.on('response', async (r) => { if (r.url().endsWith('/api/look')) log.push(`${at()}s photo check ${r.status()} ${(await r.text().catch(() => '')).slice(0, 120)}`) })
+  try {
+    await p.goto(URL_); await p.getByRole('button', { name: /Watch a sample run/ }).click(); await p.screenshot({ path: `${out}/sample-0.png` }); await p.getByRole('button', { name: 'Start the sample' }).click()
+    await p.locator('.is-stopped').waitFor({ timeout: 60_000 }); await p.waitForTimeout(400); await p.screenshot({ path: `${out}/sample-1.png` }); log.push(`${at()}s ${(await p.locator('.deck').innerText()).replace(/\s+/g, ' ')}`)
+    await p.getByRole('button', { name: /look again/ }).click()
+    for (let i = 1; i <= 4; i++) { await p.waitForFunction((n) => document.querySelector('.is-stamped') && document.querySelector('.sign-count')?.textContent.startsWith(String(n)), i, { timeout: 40_000 }); await p.waitForTimeout(400); await p.screenshot({ path: `${out}/sample-${i + 1}.png` }); log.push(`${at()}s ${await p.locator('.sign-name').innerText()}: ${await p.locator('.deck-say').innerText()}`) }
+    await p.getByText('nothing was saved').waitFor({ timeout: 10_000 }); ok = (await p.evaluate(() => JSON.parse(localStorage.getItem('yosh-runs') ?? '[]').length)) === 0; log.push(`${at()}s ticket shown, nothing saved: ${ok}`)
+  } catch (e) { log.push(`${at()}s gave up: ${e.message.split('\n')[0]}`, (await p.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 250)); await p.screenshot({ path: `${out}/sample-x.png` }).catch(() => {}) }
+  await b.close(); return `${ok ? 'PASS' : 'FAIL'} sample\n   ${log.join('\n   ')}`
+}
+if (only.includes('sample')) { console.log(await sample()); only.splice(only.indexOf('sample'), 1); if (!only.length) process.exit(0) }
 if (only.includes('home')) { console.log(await whole()); only.splice(only.indexOf('home'), 1); if (!only.length) process.exit(0) }
 for (const r of await Promise.all((only.length ? only : Object.keys(CASES)).map(run))) console.log(r)
