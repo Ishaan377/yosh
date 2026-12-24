@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type RefObject } from 'react'
-import { Shingo, type Pose } from '../art/Shingo.tsx'
 import { judgeCall, type Call } from '../core/call.ts'
 import { lookAt, snapshot } from '../core/camera.ts'
 import { start, step, type CheckEvent, type CheckState } from '../core/check.ts'
@@ -12,18 +11,20 @@ import { clipFor } from '../core/sample.ts'
 import { play } from '../core/sound.ts'
 import type { Line, Station } from '../core/stations.ts'
 import { saveRun } from '../core/store.ts'
-import type { Run, Stamp } from '../core/ticket.ts'
-import { BackIcon, PointIcon, SayIcon, SeeIcon } from './icons.tsx'
-import { Sign } from './Sign.tsx'
+import type { Run, Stamp as Mark } from '../core/ticket.ts'
+import { Bar } from './Bar.tsx'
+import { CloseIcon } from './icons.tsx'
+import { Stamp } from './Stamp.tsx'
+import { StationSign } from './StationSign.tsx'
 import { loadPointer, usePointer } from './usePointer.ts'
 import { useVoice } from './useVoice.ts'
 
 const ANYTHING: Station = { id: 'practice', name: 'Anything', call: 'what it is', claim: '', objects: [], safe: [], unsafe: [], says: { safe: [], unsafe: [] } }
 
-interface Props { line: Line | null; sample?: boolean; onDone: (run: Run) => void; onLeave: () => void }
+interface Props { line: Line | null; sample?: boolean; onDone: (run: Run) => void }
 
 /** One run along a line of checks. Without a line it is practice: point at anything and say what it is. */
-export function RunView({ line, sample = false, onDone, onLeave }: Props) {
+export function RunView({ line, sample = false, onDone }: Props) {
   const [stream, setStream] = useState<MediaStream | null>(null)
   const [problem, setProblem] = useState('')
   const [opening, setOpening] = useState(false)
@@ -46,38 +47,33 @@ export function RunView({ line, sample = false, onDone, onLeave }: Props) {
   }
   useEffect(() => () => stream?.getTracks().forEach((t) => t.stop()), [stream])
 
-  if (stream || playing) return <Live stream={stream} line={line} quiet={quiet} onDone={onDone} onLeave={onLeave} />
-  if (sample)
-    return (
-      <main className="page before">
-        <button className="back" onClick={onLeave}><BackIcon />Back</button>
-        <Shingo pose="look" className="before-shingo" />
-        <h1>A sample run</h1>
-        <p className="lead">No camera needed. This is the real app, working live on a recording.</p>
-        <ul className="plain">
-          <li>The arm is a 3D model, the photos are real, and the voice is a computer’s.</li>
-          <li>Everything else happens now: Yosh finds the finger, hears the call, and asks the AI what it sees.</li>
-          <li>Something is wrong at the first stop. See if Yosh notices.</li>
-          <li>The first time, it loads about 40 MB. Turn your sound on.</li>
-        </ul>
-        <button className="big" onClick={() => { loadPointer(); setPlaying(true) }}>Start the sample</button>
-      </main>
-    )
+  if (stream || playing) return <Live stream={stream} line={line} quiet={quiet} onDone={onDone} />
   return (
-    <main className="page before">
-      <button className="back" onClick={onLeave}><BackIcon />Back</button>
-      <Shingo pose="look" className="before-shingo" />
-      <h1>{line ? line.name : 'Point at anything'}</h1>
-      <p className="lead">{line ? 'Go to each thing, point at it with one finger, and say it out loud.' : 'Your cup, your phone, a door. Point at it with one finger and say what it is.'}</p>
-      <ul className="plain">
-        <li>Your finger and your voice are read on this device.</li>
-        <li>For each check, one photo goes to an AI service (Adaption) that looks for things like a flame or an open door. Yosh doesn’t keep it.</li>
-        <li>Your record stays in this browser and is deleted after a day.</li>
-        <li>The first time, it loads about 40 MB. After that it’s quick.</li>
-      </ul>
-      {problem && <p className="problem" role="alert">{problem}</p>}
-      <button className="big" disabled={opening} onClick={() => void open(true)}>{opening ? 'Starting…' : 'Turn on camera and microphone'}</button>
-      <button className="text" disabled={opening} onClick={() => void open(false)}>Use the camera only, and tap instead of talking</button>
+    <main className="gate">
+      <Bar />
+      <div className="gate-pic"><img src={`/art/gate-${sample ? 'sample' : line ? 'home' : 'any'}.webp`} alt="" /></div>
+      <div className="gate-words">
+        <h1>{sample ? 'A sample run' : line ? line.name : 'Point at anything'}</h1>
+        {sample ? (
+          <>
+            <p>No camera needed. This is the real app, working live on a recording. Something is wrong at the first stop, so see if Yosh notices.</p>
+            <ul className="facts"><li>The arm is a 3D model, the photos are real, and the voice is a computer’s. Everything else happens now.</li><li>Turn your sound on. The first time, it loads about 40 MB.</li></ul>
+            <button className="btn" onClick={() => { loadPointer(); setPlaying(true) }}>Start the sample</button>
+          </>
+        ) : (
+          <>
+            <p>{line ? 'Walk to each thing with your phone. Point at it with one finger of your other hand, and say the words on the sign.' : 'Your cup, your shoe, a door. Point at it with one finger and say what it is.'}</p>
+            <ul className="facts">
+              <li>Your finger and your voice are read on this device.</li>
+              <li>One photo for each check goes to an AI service, Adaption, that looks for a flame, running water or an open door. Yosh doesn’t keep it.</li>
+              <li>The first time, it loads about 40 MB.</li>
+            </ul>
+            {problem && <p className="wrong" role="alert">{problem}</p>}
+            <button className="btn" disabled={opening} onClick={() => void open(true)}>{opening ? 'Starting…' : 'Turn on camera and microphone'}</button>
+            <button className="link" disabled={opening} onClick={() => void open(false)}>Use the camera only, and tap instead of talking</button>
+          </>
+        )}
+      </div>
     </main>
   )
 }
@@ -86,7 +82,7 @@ type Action = CheckEvent | { type: 'next' }
 const reduce = (s: CheckState, a: Action): CheckState => (a.type === 'next' ? start(s.attempt) : step(s, a))
 
 /** Without a stream, short recordings stand in for the camera and the microphone. */
-function Live({ stream, line, quiet, onDone, onLeave }: { stream: MediaStream | null; line: Line | null; quiet: boolean; onDone: (r: Run) => void; onLeave: () => void }) {
+function Live({ stream, line, quiet, onDone }: { stream: MediaStream | null; line: Line | null; quiet: boolean; onDone: (r: Run) => void }) {
   const stations = useMemo(() => line?.stations ?? [ANYTHING], [line])
   const [index, setIndex] = useState(0)
   const [named, setNamed] = useState<Station | null>(null)
@@ -148,7 +144,7 @@ function Live({ stream, line, quiet, onDone, onLeave }: { stream: MediaStream | 
     if (state.phase === 'stopped') play('stop')
     if (state.phase !== 'stamped') return
     play('stamp')
-    const stamp: Stamp = { station: station.id, name: station.name, call: station.call, at: Date.now(), agreed: Boolean(state.agreed), seen: state.seen ?? '', photo: photo.current }
+    const stamp: Mark = { station: station.id, name: station.name, call: station.call, at: Date.now(), agreed: Boolean(state.agreed), seen: state.seen ?? '', photo: photo.current }
     if (line) { run.current.stamps = [...run.current.stamps, stamp]; if (stream) saveRun(run.current) }
     const timer = window.setTimeout(() => {
       if (line && index + 1 >= stations.length) { play('depart'); onDone(run.current); return }
@@ -161,52 +157,44 @@ function Live({ stream, line, quiet, onDone, onLeave }: { stream: MediaStream | 
 
   const said = state.calledAt !== undefined || state.phase === 'looking' || state.phase === 'stamped'
   const pointed = state.phase !== 'ready' ? state.reason !== 'said' || pointing : pointing
-  const pose: Pose = state.phase === 'stopped' ? 'stop' : state.phase === 'stamped' ? 'salute' : state.phase === 'looking' ? 'look' : pointed ? 'call' : 'point'
   const thing = station.name.toLowerCase()
   const message =
     state.phase === 'looking' ? 'Looking where you pointed…'
-    : state.phase === 'stamped' ? (state.agreed ? (line ? 'Yosh! It looks right to me too.' : `Yosh! That’s your ${thing}.`) : state.overruled || station.camera === 'no' ? 'Yosh! Stamped on your word.' : 'Yosh! Your check counts. I couldn’t tell from here.')
-    : pointed && !said ? (line ? `Good. Now say “${station.call}!”` : 'Good. Now say what it is.')
-    : said ? 'Heard you. Now point at it.'
-    : line ? `Point at your ${thing} with one finger.` : 'Point at something with one finger.'
-  const canTap = quiet || status.state === 'failed'
+    : state.phase === 'stamped' ? (state.agreed ? (line ? 'Yosh! It looks right to me too.' : `Yosh! That’s your ${thing}.`) : state.overruled || station.camera === 'no' ? 'Yosh! Stamped on your word.' : 'Stamped on your word. I couldn’t tell from here.')
+    : pointed && !said ? (line ? `Now say “${station.call}!”` : 'Now say what it is.')
+    : said ? 'I heard you. Now point at it.'
+    : line ? `Point at the ${thing}.` : 'Point at something.'
+  const canTap = quiet || status.state === 'failed', stopped = state.phase === 'stopped', stamped = state.phase === 'stamped'
 
   return (
-    <main className={`live is-${state.phase}`}>
+    <main className={`run is-${state.phase}${stream ? '' : ' clip'}`} data-stop={index + 1}>
       <video ref={video} playsInline muted className={mirrored ? 'mirrored' : ''} />
       {finger && state.phase === 'ready' && <Ring video={video.current} at={finger} mirrored={mirrored} />}
-      <header className="live-top">
-        <button className="back" onClick={onLeave} aria-label="Leave this run"><BackIcon /></button>
-        <Sign name={line ? station.name : named ? named.name : 'Anything'} prev={line ? stations[index - 1]?.name : undefined} next={line ? stations[index + 1]?.name : undefined} step={line ? index + 1 : undefined} total={line ? stations.length : undefined} />
-      </header>
-
-      {state.phase === 'stamped' && <Seal name={station.name} agreed={Boolean(state.agreed)} />}
-
-      <section className="deck">
-        <Shingo pose={pose} className="deck-shingo" />
-        <p className="deck-say" aria-live="assertive">{state.phase === 'stopped' ? (state.reason === 'said' ? 'Stop! You said it isn’t safe.' : 'Stop! Look again.') : message}</p>
-        {state.phase === 'stopped' ? (
-          <div className="deck-stop">
-            <p>{state.reason === 'said' ? `Fix the ${thing} first, then check it again.` : line ? `I see: ${state.seen || 'something that doesn’t look safe'}.` : `I see: ${state.seen || 'something else'}.`}</p>
-            <button className="big" onClick={() => { setNamed(null); setHeard(''); setLooks((n) => n + 1); send({ type: 'again' }) }}>{stream ? 'Look again' : 'Turn it off and look again'}</button>
-            {state.reason === 'seen' && line && stream && <button className="text" onClick={() => send({ type: 'overrule' })}>The camera is wrong. Stamp my check</button>}
-          </div>
-        ) : (
-          <>
-            <ol className="lamps">
-              <Lamp on={pointed} label="Point"><PointIcon /></Lamp>
-              <Lamp on={said} label="Say"><SayIcon /></Lamp>
-              <Lamp on={state.phase === 'stamped' && Boolean(state.agreed)} busy={state.phase === 'looking'} dim={state.phase === 'stamped' && !state.agreed} label="See"><SeeIcon /></Lamp>
-            </ol>
-            {state.phase === 'ready' && canTap && line && <button className="big" onClick={() => call('match')}>Tap to call “{station.call}”</button>}
-            {state.phase === 'ready' && canTap && !line && <NameIt onName={(t) => { const s = practiceStation(t); if (s) { setNamed(s); call('match') } }} />}
-            {state.phase === 'ready' && !canTap && (
-              <p className="deck-ear">{status.state === 'loading' ? `Getting ready to listen… ${Math.round(status.done * 100)}%` : heard ? `I heard: “${heard}”` : 'Listening'}</p>
-            )}
-          </>
-        )}
-        {!line && practised > 0 && state.phase === 'ready' && <p className="deck-ear">{practised} {practised === 1 ? 'thing' : 'things'} called so far.</p>}
-      </section>
+      <a className="leave" href="#/" aria-label="Leave this run"><CloseIcon /></a>
+      <div className="run-top">
+        <StationSign id={station.id} name={line ? station.name : (named?.name ?? 'Anything')} prev={line ? stations[index - 1]?.name : undefined} next={line ? stations[index + 1]?.name : undefined} light={stamped ? 'green' : 'red'} />
+      </div>
+      {stamped && <div className="run-stamp lands"><Stamp call={line ? station.call : station.name} at={Date.now()} agreed={Boolean(state.agreed)} /></div>}
+      {stopped ? (
+        <section className="halt">
+          <h2 role="alert">Stop.</h2>
+          <p>{state.reason === 'said' ? `You said it isn’t safe. Fix the ${thing} first, then check it again.` : `I see ${state.seen || (line ? 'something that doesn’t look safe' : 'something else')}.`}</p>
+          <button className="btn plain-btn" onClick={() => { setNamed(null); setHeard(''); setLooks((n) => n + 1); send({ type: 'again' }) }}>{stream ? 'Look again' : 'Turn it off and look again'}</button>
+          {state.reason === 'seen' && line && stream && <button className="link" onClick={() => send({ type: 'overrule' })}>The camera is wrong. Stamp it on my word</button>}
+        </section>
+      ) : (
+        <section className="cue">
+          <p className="cue-say" aria-live="assertive"><span>{message}</span></p>
+          <ol className="lamps">
+            <Bulb on={pointed} label="Point" />
+            <Bulb on={said} label="Say" />
+            <Bulb on={stamped && Boolean(state.agreed)} busy={state.phase === 'looking'} unsure={stamped && !state.agreed} label="See" />
+          </ol>
+          {state.phase === 'ready' && canTap && line && <button className="btn plain-btn" onClick={() => call('match')}>Tap to say “{station.call}”</button>}
+          {state.phase === 'ready' && canTap && !line && <NameIt onName={(name) => { const s = practiceStation(name); if (s) { setNamed(s); call('match') } }} />}
+          {!(state.phase === 'ready' && canTap) && <p className="cue-ear">{state.phase !== 'ready' ? ' ' : status.state === 'loading' ? `Getting ready to listen, ${Math.round(status.done * 100)}%` : heard ? `I heard “${heard.replace(/[.!?]+$/, '')}”` : practised && !line ? `Listening. ${practised} so far.` : 'Listening'}</p>}
+        </section>
+      )}
     </main>
   )
 }
@@ -234,30 +222,21 @@ function useSample(clip: string | null, video: RefObject<HTMLVideoElement | null
 function Ring({ video, at, mirrored }: { video: HTMLVideoElement | null; at: Spot; mirrored: boolean }) {
   if (!video) return null
   const { x, y } = onScreen(at, { width: video.videoWidth, height: video.videoHeight }, { width: video.clientWidth, height: video.clientHeight }, mirrored)
-  return <span className="ring" style={{ left: x, top: y }} />
+  return <span className="ring" style={{ translate: `${video.offsetLeft + x}px ${video.offsetTop + y}px` }} />
 }
 
-function Lamp({ on, busy, dim, label, children }: { on: boolean; busy?: boolean; dim?: boolean; label: string; children: React.ReactNode }) {
-  return <li className={`lamp${on ? ' on' : ''}${busy ? ' busy' : ''}${dim ? ' dim' : ''}`}><span>{children}</span>{label}</li>
+/** A glass lamp from the hallway's signals. Its words change with it, so the light is never the only sign. */
+function Bulb({ on, busy, unsure, label }: { on: boolean; busy?: boolean; unsure?: boolean; label: string }) {
+  const lit = busy || unsure ? 'amber' : on ? 'green' : 'off'
+  return <li className={busy ? 'busy' : ''}><span className="bulb">{(['off', 'green', 'amber'] as const).map((l) => <img key={l} src={`/art/bulb-${l}.webp`} alt="" className={l === lit || l === 'off' ? 'on' : ''} />)}</span>{label}<span className="sr">{busy ? ': looking' : unsure ? ': not sure' : on ? ': done' : ': waiting'}</span></li>
 }
 
 function NameIt({ onName }: { onName: (t: string) => void }) {
   const [t, setT] = useState('')
   return (
-    <form className="name-it" onSubmit={(e) => { e.preventDefault(); onName(t) }}>
+    <form className="say-it" onSubmit={(e) => { e.preventDefault(); onName(t) }}>
       <label htmlFor="thing">What is it?</label>
-      <input id="thing" value={t} onChange={(e) => setT(e.target.value)} autoComplete="off" placeholder="Cup" />
-      <button className="big">Call it</button>
+      <div><input id="thing" value={t} onChange={(e) => setT(e.target.value)} autoComplete="off" placeholder="Cup" /><button className="btn plain-btn">Call it</button></div>
     </form>
-  )
-}
-
-export function Seal({ name, agreed, time }: { name: string; agreed: boolean; time?: string }) {
-  return (
-    <div className={`seal${agreed ? '' : ' alone'}`} role="img" aria-label={`${name}, stamped${time ? ` at ${time}` : ''}`}>
-      <span className="seal-top">{agreed ? 'Point · Say · See' : 'Point · Say'}</span>
-      <strong>{name}</strong>
-      <span className="seal-time">{time ?? new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span>
-    </div>
   )
 }

@@ -1,20 +1,16 @@
 import { useState } from 'react'
 import type { OwnLine as Written } from '../../api/_line.ts'
 import { lineFrom } from '../core/ownLine.ts'
-import type { Line, Station } from '../core/stations.ts'
+import type { Line } from '../core/stations.ts'
 import { saveOwnLine } from '../core/store.ts'
-import { Route } from './Route.tsx'
 
-const IDEAS = ['Closing the chemistry lab', 'Going to bed', 'Packing for a flight', 'Parking the car']
-
-/** Shown on wide screens until you have a line of your own. The AI wrote this one for "Closing the chemistry lab". */
-const EXAMPLE = ['Gas tap shut', 'Water tap off', 'Fume hood closed', 'Chemical bottle capped'].map((call): Station => ({ id: call, name: call, call, claim: '', objects: [], safe: [], unsafe: [], says: { safe: [], unsafe: [] } }))
+const IDEAS = ['going to bed', 'packing for a flight', 'closing the café', 'parking the car']
+/** What the AI really wrote for this, on 24 December 2026. */
+const EXAMPLE = { wish: 'closing the chemistry lab', calls: ['Gas tap shut', 'Water faucet off', 'Power strip off', 'Fume hood closed', 'Chemical bottles capped'] }
 
 /** Type a worry, and the AI writes a line for it. The checking stays with the person. */
-export function OwnLine({ line, onLine, onStart }: { line: Line | null; onLine: (l: Line | null) => void; onStart: () => void }) {
-  const [wish, setWish] = useState('')
-  const [state, setState] = useState<'idle' | 'writing' | 'failed'>('idle')
-
+export function OwnLine({ line, onLine }: { line: Line | null; onLine: (l: Line | null) => void }) {
+  const [wish, setWish] = useState(''), [state, setState] = useState<'idle' | 'writing' | 'failed'>('idle')
   const write = async (text: string) => {
     if (text.trim().length < 3) return
     setState('writing')
@@ -25,33 +21,25 @@ export function OwnLine({ line, onLine, onStart }: { line: Line | null; onLine: 
       saveOwnLine(made); onLine(made); setState('idle')
     } catch { setState('failed') }
   }
-
   return (
-    <section className="own">
-      <div className="own-ask">
-        <h2>A different worry?</h2>
-        <p>Say it in your own words. The AI writes the stops, and you do the checking.</p>
-        <form className="name-it" onSubmit={(e) => { e.preventDefault(); void write(wish) }}>
-          <label htmlFor="wish">What do you want to be sure of?</label>
-          <input id="wish" value={wish} onChange={(e) => setWish(e.target.value)} maxLength={160} autoComplete="off" placeholder={IDEAS[0]} />
-          <button className="big" disabled={state === 'writing'}>{state === 'writing' ? 'Writing…' : 'Write my line'}</button>
+    <section className="part own on-dark">
+      <div>
+        <h2>Worried about something else?</h2>
+        <form onSubmit={(e) => { e.preventDefault(); void write(wish) }}>
+          <label htmlFor="wish">Tell Yosh, in any language. An AI writes the stops, and you do the checking.</label>
+          <input id="wish" value={wish} onChange={(e) => setWish(e.target.value)} maxLength={160} autoComplete="off" placeholder="I always forget the…" />
+          <button className="btn plain-btn" disabled={state === 'writing'}>{state === 'writing' ? 'Writing your line…' : 'Write my line'}</button>
         </form>
-        <ul className="ideas">{IDEAS.map((i) => <li key={i}><button disabled={state === 'writing'} onClick={() => { setWish(i); void write(i) }}>{i}</button></li>)}</ul>
-        {state === 'failed' && <p className="problem" role="alert">That one didn’t work. Try again in a minute, or use other words.</p>}
+        <p className="suggest">Or start with {IDEAS.map((i, n) => <span key={i}>{n === IDEAS.length - 1 ? 'or ' : ''}<button disabled={state === 'writing'} onClick={() => { setWish(i); void write(i) }}>{i}</button>{n < IDEAS.length - 1 ? ', ' : '.'}</span>)}</p>
+        {state === 'failed' && <p className="wrong" role="alert">That didn’t work. Wait a minute and try again, or use other words.</p>}
       </div>
-      {!line && (
-        <div className="own-line example" aria-hidden="true">
-          <h3>“Closing the chemistry lab” becomes:</h3>
-          <Route stations={EXAMPLE} />
-        </div>
-      )}
+      {!line && <div className="own-example"><p>For “{EXAMPLE.wish}”, it wrote this:</p><ol className="track">{EXAMPLE.calls.map((c) => <li key={c}>{c}!</li>)}</ol></div>}
       {line && (
-        <div className="own-line" aria-live="polite">
+        <div className="own-result" key={line.name + line.stations.length} aria-live="polite">
           <h3>{line.name}</h3>
-          <Route stations={line.stations} />
-          {line.stations.some((s) => s.camera === 'no') && <p>The AI says a photo can’t show every stop here. Those rest on you, and no photo is sent.</p>}
-          <button className="big" onClick={onStart}>Start this line</button>
-          <button className="text" onClick={() => { saveOwnLine(null); onLine(null) }}>Remove it</button>
+          <ol className="track">{line.stations.map((s) => <li key={s.id}>{s.call}!{s.camera === 'no' && <small>A photo can’t show this one, so none is sent. It rests on your word.</small>}</li>)}</ol>
+          <a className="btn plain-btn" href="#/own">Start this line</a>
+          <button className="link" onClick={() => { saveOwnLine(null); onLine(null) }}>Remove it</button>
         </div>
       )}
     </section>

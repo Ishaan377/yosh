@@ -1,33 +1,26 @@
-import { Shingo } from '../art/Shingo.tsx'
 import type { Run } from '../core/ticket.ts'
-import { Seal } from './RunView.tsx'
+import { Bar } from './Bar.tsx'
+import { clock, Stamp } from './Stamp.tsx'
 
-const clock = (t: number) => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-
-/** The end of a line: a ticket with every stamp on it. */
-export function Done({ run, onHome, onReal }: { run: Run; onHome: () => void; onReal?: () => void }) {
+/** The end of a line: a card ticket with every stamp on it. */
+export function Done({ run, sample }: { run: Run; sample: boolean }) {
   const alone = run.stamps.filter((s) => !s.agreed).length
   return (
-    <main className="page done">
-      <Shingo pose="salute" className="before-shingo" />
-      <h1>All clear. Off you go!</h1>
-      <div className="ticket">
-        <div className="ticket-head"><strong>{run.line}</strong><span>{new Date(run.startedAt).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })}</span></div>
-        <div className="ticket-seals">{run.stamps.map((s) => <Seal key={s.at} name={s.name} agreed={s.agreed} time={clock(s.at)} />)}</div>
+    <main>
+      <Bar />
+      <div className="arrive">
+        <div className="arrive-words">
+          <h1>All clear. Off you go.</h1>
+          <p>{alone === 0 ? 'You checked everything, and the camera agreed each time.' : `You checked everything. The camera couldn’t confirm ${alone === 1 ? 'one of them' : `${alone} of them`}, so ${alone === 1 ? 'that one rests' : 'those rest'} on your word.`}</p>
+          <p>{sample ? 'This was a sample, so nothing was saved. Your own home takes about twenty seconds.' : 'If you wonder about it later, open Yosh. The answer will be the first thing you see.'}</p>
+          {sample ? <a className="btn" href="#/run">Check my home</a> : <a className="btn" href="#/">Done</a>}
+        </div>
+        <section className="ticket prints" aria-label="Your ticket">
+          <div className="ticket-top"><span>Yosh</span><span>{new Date(run.startedAt).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })}</span></div>
+          <h2>{run.line}</h2>
+          <ol>{run.stamps.map((s) => <li key={s.at}><div><strong>{s.call}</strong><span>{clock(s.at)}, {s.agreed ? 'camera agreed' : 'on my word'}</span></div><Stamp call={s.call} at={s.at} agreed={s.agreed} /></li>)}</ol>
+        </section>
       </div>
-      <p className="lead">{alone === 0 ? 'You checked everything, and the camera agreed each time.' : `You checked everything. The camera couldn’t confirm ${alone === 1 ? 'one of them' : `${alone} of them`}, so ${alone === 1 ? 'that one rests' : 'those rest'} on you.`}</p>
-      {onReal ? (
-        <>
-          <p>That was a sample, so nothing was saved. Your own home takes about twenty seconds.</p>
-          <button className="big" onClick={onReal}>Do it for real</button>
-          <button className="text" onClick={onHome}>Home</button>
-        </>
-      ) : (
-        <>
-          <p>If you wonder about it later, open Yosh. The answer will be waiting.</p>
-          <button className="big" onClick={onHome}>Done</button>
-        </>
-      )}
     </main>
   )
 }

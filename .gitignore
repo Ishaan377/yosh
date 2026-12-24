@@ -20,3 +20,5 @@ film/assets
 __pycache__
 tests/fixtures/final
 tests/fixtures/speech-many
+
+.unslop-anything
