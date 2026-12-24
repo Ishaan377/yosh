@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FromListener, Heard, ToListener } from '../core/listen.worker.ts'
+import { createResampler } from '../core/resample.ts'
 import { createSplitter } from '../core/voice.ts'
 
 export type VoiceStatus = { state: 'off' } | { state: 'loading'; done: number } | { state: 'ready' } | { state: 'failed' }
@@ -34,7 +35,7 @@ export function useVoice(stream: MediaStream | null, phrases: () => string[], on
     w.addEventListener('message', onMessage)
     w.postMessage({ type: 'load' } satisfies ToListener) // answers "ready" at once if it already is
 
-    const ctx = new AudioContext({ sampleRate: RATE })
+    const ctx = new AudioContext(), resample = createResampler(ctx.sampleRate, RATE)
     void ctx.resume()
     const splitter = createSplitter(RATE, (audio) => {
       if (busy) return
@@ -45,7 +46,7 @@ export function useVoice(stream: MediaStream | null, phrases: () => string[], on
     void ctx.audioWorklet.addModule('/tap-worklet.js').then(() => {
       if (gone) return
       node = new AudioWorkletNode(ctx, 'tap')
-      node.port.onmessage = (e: MessageEvent<Float32Array>) => splitter.push(e.data)
+      node.port.onmessage = (e: MessageEvent<Float32Array>) => splitter.push(resample(e.data))
       ctx.createMediaStreamSource(stream).connect(node)
     }).catch(() => { if (!gone) setStatus({ state: 'failed' }) })
     return () => { gone = true; w.removeEventListener('message', onMessage); node?.disconnect(); void ctx.close() }

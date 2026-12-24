@@ -16,6 +16,6 @@ const hands = await load<{ file: string; yes: boolean }[]>('hands/list.json'), s
 let set: (t: number) => void = () => {}
 function Root() { const [t, s] = useState(0); set = s; return <Film t={t} line={line} shots={shots} hands={hands} scores={scores} /> }
 createRoot(document.getElementById('film')!).render(<Root />)
-await document.fonts.ready
+await Promise.all([500, 800, 900].map((w) => document.fonts.load(`${w} 40px "M PLUS Rounded 1c"`)))
 Object.assign(window, { length_: line.length, seek: async (t: number) => { flushSync(() => set(t)); await Promise.all([...document.images].map((i) => i.decode().catch(() => undefined))) } })
 document.title = 'ready'

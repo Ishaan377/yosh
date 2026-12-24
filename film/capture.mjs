@@ -9,6 +9,7 @@ async function record(name, video, steps) {
   const args = ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', ...(video ? [`--use-file-for-fake-video-capture=${cam}/${video}.mjpeg`, `--use-file-for-fake-audio-capture=${cam}/${video}.wav`] : [])]
   const ctx = await chromium.launchPersistentContext(prof, { channel: 'chrome', viewport: null, permissions: ['camera', 'microphone'], args: [...args, '--force-device-scale-factor=2', '--hide-scrollbars'] }), p = await ctx.newPage(), cdp = await ctx.newCDPSession(p)
   await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 0, mobile: true }) // keeps the recording at twice the page size, so it stays sharp
+  await cdp.send('Emulation.setTimezoneOverride', { timezoneId: process.env.ZONE ?? 'America/Chicago' })
   const times = [], marks = {}; let t0 = 0; const mark = (k) => { marks[k] = +((Date.now() - t0) / 1000).toFixed(2) }
   cdp.on('Page.screencastFrame', ({ data, sessionId }) => { writeFileSync(`${dir}/${times.length}.jpg`, Buffer.from(data, 'base64')); times.push(+((Date.now() - t0) / 1000).toFixed(3)); void cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {}) })
   const go = async () => { t0 = Date.now(); await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92 }) }

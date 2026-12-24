@@ -25,4 +25,5 @@ export function isPointing(hand: readonly Point[]): boolean {
   const reaches = dist(at(INDEX[3]), wrist) > dist(at(INDEX[1]), wrist) * 1.05
   /** Below 1 the fingertip is folded back past its middle joint; well above 1 the finger is up. */
   const [middle, ring, pinky] = OTHERS.map(([, pip, tip]) => dist(at(tip), wrist) / dist(at(pip), wrist)) as [number, number, number]
-  return straight && reaches && middle < 1 && ring < 1.05 && pinky < 1.1
+  return straight && reaches && middle < 1 && ring < 1.05 && pinky < 1.12
+}

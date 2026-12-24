@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><title>many voices</title><pre id="o">loading</pre>
+<script type="module">
+// 28 voices say each call and its opposite, quietly and through hiss. Same worker, rate conversion and rules as the app.
+import { judgeCall } from '/src/core/call.ts'
+import { chooseCall, phrasesFor } from '/src/core/fit.ts'
+import { createResampler } from '/src/core/resample.ts'
+import { STATIONS } from '/src/core/stations.ts'
+const w = new Worker('/src/core/listen.worker.ts', { type: 'module' }), o = document.getElementById('o'), next = () => new Promise((r) => { w.onmessage = (e) => { if (e.data.type !== 'progress') r(e.data) } })
+w.postMessage({ type: 'load' }); await next()
+const list = await (await fetch('/tests/fixtures/speech-many/list.json')).json(), ctx = new OfflineAudioContext(1, 48000, 48000), R = { wrong: [], ms: [] }
+for (const [name, hiss] of [['quiet', 0.001], ['hiss', 0.02]]) {
+  const r = (R[name] = { calls: 0, understood: 0, opposite: 0, caught: 0, passed: 0 })
+  for (const [i, c] of list.entries()) {
+    const raw = (await ctx.decodeAudioData(await (await fetch(`/tests/fixtures/speech-many/${c.f}`)).arrayBuffer())).getChannelData(0), x = createResampler(48000, 16000)(raw).map((v) => v + (Math.random() * 2 - 1) * hiss)
+    const s = STATIONS[c.station], { list: phrases, kinds } = phrasesFor(s), t = performance.now(); w.postMessage({ type: 'hear', id: i, audio: x, phrases }); const h = await next(); R.ms.push(performance.now() - t)
+    const fit = chooseCall(kinds, h.fit, h.best), text = judgeCall(h.text, s), got = fit === 'contradiction' || text === 'contradiction' ? 'contradiction' : fit === 'match' || text === 'match' ? 'match' : 'none'
+    if (c.kind === 'safe') { r.calls++; if (got === 'match') r.understood++; else R.wrong.push(`${name} ${c.voice} "${c.text}" -> ${got} (${h.text.trim()})`) } else { r.opposite++; if (got === 'contradiction') r.caught++; if (got === 'match') { r.passed++; R.wrong.push(`PASSED ${name} ${c.voice} "${c.text}" (${h.text.trim()})`) } }
+    if (i % 10 === 0) o.textContent = `${name} ${i}`
+  }
+}
+R.ms = Math.round(R.ms.sort((a, b) => a - b)[R.ms.length >> 1]); window.V = R; o.textContent = JSON.stringify(R)
+</script>

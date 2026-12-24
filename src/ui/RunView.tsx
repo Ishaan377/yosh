@@ -55,6 +55,7 @@ export function RunView({ line, onDone, onLeave }: Props) {
         <li>Your finger and your voice are read on this device.</li>
         <li>For each check, one photo goes to an AI service (Adaption) that looks for things like a flame or an open door. Yosh doesn’t keep it.</li>
         <li>Your record stays in this browser and is deleted after a day.</li>
+        <li>The first time, it loads about 40 MB. After that it’s quick.</li>
       </ul>
       {problem && <p className="problem" role="alert">{problem}</p>}
       <button className="big" disabled={opening} onClick={() => void open(true)}>{opening ? 'Starting…' : 'Turn on camera and microphone'}</button>

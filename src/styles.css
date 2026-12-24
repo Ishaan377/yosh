@@ -66,6 +66,7 @@ button { font: inherit; font-weight: 800; color: inherit; background: none; bord
 .ideas button { min-height: 44px; padding: .4rem 1rem; background: var(--concrete); border-radius: 22px; transition: background .2s }
 .own-line { display: grid; gap: .8rem; justify-items: start; background: var(--concrete); border-radius: 22px; padding: 1.3rem 1.2rem 1rem; animation: arrive .5s var(--ease) }
 .own-line .route { width: 100% }
+.example { display: none }
 @keyframes arrive { from { opacity: 0; transform: translateY(14px) } }
 h3 { font-size: 1.5rem; font-weight: 900; line-height: 1.15; margin: 0 }
 
@@ -164,9 +165,14 @@ td:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; font-we
   .hero-shingo { width: min(38vw, 500px); justify-self: center }
   .hero h1 { white-space: nowrap; font-size: clamp(3.2rem, 5.500vw, 5rem) } .hero h1 span { display: block }
   .line-card { grid-template-columns: 1fr 1fr; align-items: center; gap: 4rem; padding: 5rem max(3rem, calc((100vw - 1080px) / 2)) }
+  .example { display: grid }
   .own { grid-template-columns: 1fr 1fr; align-items: start; gap: 4rem; padding: 4.5rem max(3rem, calc((100vw - 1080px) / 2)) 1rem }
   .did, .why { padding: 4.5rem max(3rem, calc((100vw - 1080px) / 2)) }
   .page { padding-top: 2.2rem }
+  /* On a laptop the panel moves to the corner, so it never covers the hand. */
+  .live-top { margin: 0 0 0 1.5rem; padding-top: 1.4rem }
+  .deck { margin: 0 1.5rem 1.5rem auto; max-width: 25rem; border-radius: 26px; padding-bottom: 1.2rem }
+  .live > .seal { left: 40%; font-size: 1.6rem }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-shingo .shingo-arm, .shingo-eyes, .own-line, .found, .live > .seal, .lamp.on span { animation: none }

@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import type { OwnLine as Written } from '../../api/_line.ts'
 import { lineFrom } from '../core/ownLine.ts'
-import type { Line } from '../core/stations.ts'
+import type { Line, Station } from '../core/stations.ts'
 import { saveOwnLine } from '../core/store.ts'
 import { Route } from './Route.tsx'
 
 const IDEAS = ['Closing the chemistry lab', 'Going to bed', 'Packing for a flight', 'Parking the car']
+
+/** Shown on wide screens until you have a line of your own. The AI wrote this one for "Closing the chemistry lab". */
+const EXAMPLE = ['Gas tap shut', 'Water tap off', 'Fume hood closed', 'Chemical bottle capped'].map((call): Station => ({ id: call, name: call, call, claim: '', objects: [], safe: [], unsafe: [], says: { safe: [], unsafe: [] } }))
 
 /** Type a worry, and the AI writes a line for it. The checking stays with the person. */
 export function OwnLine({ line, onLine, onStart }: { line: Line | null; onLine: (l: Line | null) => void; onStart: () => void }) {
@@ -36,6 +39,12 @@ export function OwnLine({ line, onLine, onStart }: { line: Line | null; onLine: 
         <ul className="ideas">{IDEAS.map((i) => <li key={i}><button disabled={state === 'writing'} onClick={() => { setWish(i); void write(i) }}>{i}</button></li>)}</ul>
         {state === 'failed' && <p className="problem" role="alert">That one didn’t work. Try again in a minute, or use other words.</p>}
       </div>
+      {!line && (
+        <div className="own-line example" aria-hidden="true">
+          <h3>“Closing the chemistry lab” becomes:</h3>
+          <Route stations={EXAMPLE} />
+        </div>
+      )}
       {line && (
         <div className="own-line" aria-live="polite">
           <h3>{line.name}</h3>

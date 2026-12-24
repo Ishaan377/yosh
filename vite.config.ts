@@ -22,7 +22,7 @@ export default defineConfig(({ mode }) => {
   Object.assign(process.env, loadEnv(mode, process.cwd(), 'ADAPTION_'))
   return {
     plugins: [react(), localApi()],
-    server: { port: 4310, strictPort: true },
+    server: { port: 4310, strictPort: true, watch: { ignored: ['**/film/assets/**', '**/tests/fixtures/**', '**/dist/**'] } },
     build: { target: 'es2022', chunkSizeWarningLimit: 1200 },
     // Both on-device models use the plain CPU runtime. It is half the download of the graphics-card one, and behaves the same on every device.
     resolve: { alias: { 'onnxruntime-web/webgpu': 'onnxruntime-web/wasm' } },

@@ -29,19 +29,19 @@ export function Film({ t, line, shots, hands, scores }: Props) {
   return (
     <div className="film">
       <div className="set" style={{ opacity: scene.name === 'hook' ? 1 : inn }}><S {...props} /></div>
-      <Caption t={t} cues={line.cues} hide={scene.name === 'end'} />
+      <Caption t={t} cues={line.cues} hide={scene.name === 'end'} light={scene.name === 'rule' || (scene.name === 'train' && t < cue('n13').start - 0.2)} />
     </div>
   )
 }
 
 interface SceneProps extends Omit<Props, 't'> { t: number; a: number; cue: (id: string) => Cue }
 
-function Caption({ t, cues, hide }: { t: number; cues: Cue[]; hide: boolean }) {
+function Caption({ t, cues, hide, light }: { t: number; cues: Cue[]; hide: boolean; light: boolean }) {
   const c = cues.find((x) => !x.own && t >= x.start - 0.05 && t < x.end + 0.25)
   if (!c || hide) return null
   const parts = c.text.match(/[^.?!]+[.?!]+/g)?.map((s) => s.trim()) ?? [c.text], total = c.text.length
   let at = c.start
-  for (const p of parts) { const len = ((c.end - c.start) * (p.length + 1)) / total; if (t < at + len || p === parts.at(-1)) return <p className="caption">{p}</p>; at += len }
+  for (const p of parts) { const len = ((c.end - c.start) * (p.length + 1)) / total; if (t < at + len || p === parts.at(-1)) return <p className="caption" style={light ? { background: '#fff', color: 'var(--ink)' } : undefined}>{p}</p>; at += len }
   return null
 }
 
@@ -71,19 +71,19 @@ function Hook({ t, a, cue }: SceneProps) {
 function Trains({ t, a, cue }: SceneProps) {
   const n = cue('n3'), green = t > n.start + 4.3, sixth = n.start + 7.6, up = go(t, sixth, 0.6), x = 2100 - ease((t - n.start - 4.9) / 2.8) * 3300
   return (
-    <div className="set" style={{ background: 'var(--ink)' }}>
+    <div className="set" style={{ background: '#8fd0ee' }}>
       <svg viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0 }}>
         <g transform={`translate(${x} 440)`}>
           {[0, 1, 2].map((i) => (
             <g key={i} transform={`translate(${i * 700} 0)`}>
               <path d={i === 0 ? 'M90 0H690V400H10V190Q20 20 90 0z' : 'M0 0H690V400H0z'} fill="#fff" />
               <rect x={i === 0 ? 18 : 0} y="250" width={i === 0 ? 672 : 690} height="46" fill="var(--go)" />
-              {[0, 1, 2, 3].map((w) => <rect key={w} x={(i === 0 ? 70 : 40) + w * 156} y="70" width="112" height="112" rx="16" fill={i === 0 && w === 0 ? 'var(--platform)' : '#8fd0ee'} />)}
+              {[0, 1, 2, 3].map((w) => <rect key={w} x={(i === 0 ? 70 : 40) + w * 156} y="70" width="112" height="112" rx="16" fill={i === 0 && w === 0 ? 'var(--platform)' : '#2f5d8c'} />)}
             </g>
           ))}
         </g>
-        <path d="M1560 866V300" stroke="#8fa1b8" strokeWidth="20" />
-        <rect x="1470" y="110" width="180" height="420" rx="60" fill="#0b1427" stroke="#8fa1b8" strokeWidth="10" />
+        <path d="M1560 866V300" stroke="var(--ink)" strokeWidth="20" />
+        <rect x="1470" y="110" width="180" height="420" rx="60" fill="var(--ink)" stroke="#fff" strokeWidth="10" />
         <circle cx="1560" cy="210" r="56" fill={green ? '#3a1a1d' : 'var(--stop)'} /><circle cx="1560" cy="430" r="56" fill={green ? '#25d07d' : '#0f3325'} />
       </svg>
       <div className="paving" style={{ background: 'var(--platform)', backgroundImage: 'radial-gradient(circle at center, var(--platform-dark) 0 19px, transparent 20px)', backgroundSize: '66px 66px' }} />
@@ -157,8 +157,9 @@ function Rule({ t, cue }: SceneProps) {
         <h1 style={{ maxWidth: 1120, ...rise(go(t, n.start + len * 0.16)) }}>The AI can stop you.</h1>
         <h1 style={{ maxWidth: 1120, color: 'var(--platform)', ...rise(go(t, n.start + len * 0.34)) }}>It can never approve anything by itself.</h1>
       </div>
-      <div style={{ position: 'absolute', left: 1330, top: 150, width: 460 }}><Shingo pose={t < n.start + len * 0.3 ? 'stop' : 'look'} /></div>
-      <div style={{ position: 'absolute', left: 1290, top: 420, fontSize: 40, ...thunk(t, n.start + len * 0.72) }}><Seal name="Lights" agreed={false} time="8:19 AM" /></div>
+      <span style={{ position: 'absolute', left: 1270, top: 110, width: 580, height: 580, borderRadius: '50%', background: 'var(--platform)' }} />
+      <div style={{ position: 'absolute', left: 1340, top: 150, width: 440 }}><Shingo pose={t < n.start + len * 0.3 ? 'stop' : 'look'} /></div>
+      <div style={{ position: 'absolute', left: 1290, top: 440, fontSize: 40, ...thunk(t, n.start + len * 0.72) }}><Seal name="Lights" agreed={false} time="8:19 AM" /></div>
     </div>
   )
 }
@@ -169,7 +170,7 @@ function Dots({ t, from, lit, total, colour, label }: { t: number; from: number;
     <div style={{ position: 'absolute', left: 210, top: 90, display: 'grid', gap: 40 }}>
       <h2 style={{ maxWidth: 1500 }}>{label}: <span style={{ fontVariantNumeric: 'tabular-nums' }}>{on}</span> of {total}</h2>
       <div className="dots" style={{ gridTemplateColumns: `repeat(${total > 200 ? 30 : 27}, 1fr)` }}>{Array.from({ length: total }, (_, i) => <span key={i} style={i < on ? { background: colour } : undefined} />)}</div>
-      <p style={{ fontSize: 32 }}>Fingertips placed correctly in real first-person photos that no model here was trained on</p>
+      <p style={{ fontSize: 32, maxWidth: 'none' }}>Fingertips placed correctly in real first-person photos that our model never trained on</p>
     </div>
   )
 }
@@ -236,7 +237,7 @@ function End({ t, cue }: SceneProps) {
     <div className="set" style={{ background: 'var(--platform)' }}>
       <div className="paving" style={{ height: 190 }} />
       <div style={{ position: 'absolute', left: 130, top: 0, height: 880, display: 'grid', alignContent: 'center' }}>
-        {['Point at it.', 'Say it.', 'Stop worrying.'].map((s, i) => <h1 key={s} style={{ fontSize: 142, ...rise(go(t, n.start + i * word * 0.92, 0.35)) }}>{s}</h1>)}
+        {['Point at it.', 'Say it.', 'Stop worrying.'].map((s, i) => <h1 key={s} style={{ fontSize: 138, maxWidth: 'none', ...rise(go(t, n.start + i * word * 0.92, 0.35)) }}>{s}</h1>)}
       </div>
       <div style={{ position: 'absolute', left: 1220, top: 196, width: 600 }}><Shingo pose={t > cue('u7').start ? 'salute' : 'point'} /></div>
       <p className="credits" style={{ opacity: go(t, cue('u7').end, 0.4), background: 'var(--platform)', padding: '10px 16px', borderRadius: 12, left: 114, right: 'auto', width: 1692 }}>Built for SLAY HACKS 2026. The arm in the recordings is a 3D model, and the narrator is an AI voice (Kokoro); the app, its models and its answers are real. Photos: Dquai, Hannes Grobe, Dietmar Rabich, Ka23 13 (CC BY-SA 4.0) and Stilfehler (CC0), Wikimedia Commons. 3D hand: WebXR Input Profiles (MIT).</p>

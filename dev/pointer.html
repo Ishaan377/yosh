@@ -5,7 +5,7 @@ import { fitFrame, START_AT } from '/src/core/pointer.ts'
 const set = new URLSearchParams(location.search).get('set') ?? 'egopoint', o = document.getElementById('o'), t0 = performance.now()
 const w = new Worker('/src/core/pointer.worker.ts', { type: 'module' }), next = () => new Promise((r) => { w.onmessage = (e) => r(e.data) })
 w.postMessage({ type: 'load' }); const ready = await next(); const R = { ready: ready.type, why: ready.why, loadMs: Math.round(performance.now() - t0), n: 0, found: 0, right: 0, ms: [] }
-const list = (await (await fetch(`/tests/fixtures/${set}/list.txt`)).text()).trim().split(/\s+/), tips = set === 'egopoint' ? await (await fetch('/tests/fixtures/egopoint/tips.json')).json() : null
+const list = (await (await fetch(`/tests/fixtures/${set}/list.txt`)).text()).trim().split(/\s+/), tips = set === 'xr' ? null : await (await fetch(`/tests/fixtures/${set}/tips.json`)).json()
 const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true })
 for (const [id, f] of list.entries()) {
   const im = new Image(); im.src = `/tests/fixtures/${set}/${f}`; await im.decode(); const { width, height } = fitFrame(im.width, im.height); c.width = width; c.height = height; g.drawImage(im, 0, 0, width, height)

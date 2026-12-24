@@ -17,8 +17,8 @@ export function How({ onBack }: { onBack: () => void }) {
       <p>If it sees a flame or an open door, it stops you. If it’s unsure, slow or offline, it says so, and the stamp shows that the check is yours alone. It can’t stamp anything you didn’t point at and call. If it’s wrong, you can overrule it, and the record says that you did.</p>
 
       <h2>Why we trained our own model</h2>
-      <p>We started with Google’s hand tracker. It’s good at hands that face the camera. But when you point, the camera sees your hand from behind, the way you do. In {R.point.photos} real photos taken from the pointer’s own eyes, it placed the fingertip correctly in {R.point.stock}. Ours does it in <strong>{R.point.ours}</strong>.</p>
-      <p>We had no such photos to learn from, so we made our own: 14,000 pictures of a 3D hand, with random skin, sleeves, light and angles, over everyday scenes. The real photos were only ever used for the test.</p>
+      <p>We started with Google’s hand tracker. It’s good at hands that face the camera. But when you point, the camera sees your hand from behind, the way you do. In {R.point.photos} real photos taken from the pointer’s own eyes, it placed the fingertip correctly in {R.point.stock}, even on its most lenient setting. Ours does it in <strong>{R.point.ours}</strong>.</p>
+      <p>We had no such photos to learn from, so we made our own: 47,000 pictures of a 3D hand, with random skin tones, sleeves, light and angles, over everyday scenes. The real photos were only ever used for the test.</p>
 
       <h2>How often is it wrong?</h2>
       <p>We tested every part on 24 December 2026, before anyone used it.</p>
