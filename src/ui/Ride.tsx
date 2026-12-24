@@ -12,12 +12,15 @@ const WORDS = [
 const file = (tall: boolean, i: number) => `/ride/${tall ? 't' : 'w'}/${String(i).padStart(3, '0')}.webp`
 const isTall = () => window.innerWidth / window.innerHeight < 0.95
 
+/** Some people ask their device for less motion, others for less data. Both get four still pictures instead of the ride. */
+const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true
+
 /** Draws the rendered hallway on one canvas and moves through it as the page scrolls. The page itself scrolls normally. */
 export function Ride({ bar, opening }: { bar: ReactNode; opening: ReactNode }) {
   const track = useRef<HTMLElement>(null), canvas = useRef<HTMLCanvasElement>(null), map = useRef<HTMLOListElement>(null)
   const [at, setAt] = useState<{ stop: number; done: boolean } | null>(null), [moving, setMoving] = useState(false)
   const words = useRef<HTMLDivElement>(null), front = useRef<HTMLDivElement>(null)
-  const [still] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [still] = useState(calm)
 
   useEffect(() => {
     if (still) return

@@ -5,8 +5,8 @@ import type { Line } from '../core/stations.ts'
 import { saveOwnLine } from '../core/store.ts'
 
 const IDEAS = ['going to bed', 'packing for a flight', 'closing the café', 'parking the car']
-/** What the AI really wrote for this, on 24 December 2026. */
-const EXAMPLE = { wish: 'closing the chemistry lab', calls: ['Gas tap shut', 'Water faucet off', 'Power strip off', 'Fume hood closed', 'Chemical bottles capped'] }
+/** What the AI really wrote for this, on 25 December 2026. */
+const EXAMPLE = { wish: 'my toddler opens everything', calls: ['Cabinet lock engaged', 'Drawer latch closed', 'Toilet lid down', 'Oven door shut', 'Medicine bottle capped'] }
 
 /** Type a worry, and the AI writes a line for it. The checking stays with the person. */
 export function OwnLine({ line, onLine }: { line: Line | null; onLine: (l: Line | null) => void }) {

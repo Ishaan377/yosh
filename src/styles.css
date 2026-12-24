@@ -141,6 +141,17 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 2px
 .lines li span { font-size: 1.1rem }
 .pointer { position: absolute; right: 0; top: 0; width: min(43vw, 660px); pointer-events: none; transform: translateY(calc(var(--at, 0px) - 27%)); transition: transform .42s var(--out) }
 
+@property --cut { syntax: '<percentage>'; inherits: true; initial-value: 56% }
+@keyframes nudge { 0%, 100% { --cut: 56% } 45% { --cut: 41% } }
+.cut.nudge { animation: nudge 1.9s cubic-bezier(.45, 0, .25, 1) .25s 1 }
+/* One picture on top of the other, cut off at the lamp. The slider itself is an ordinary range input, so keys and touch just work. */
+.same-hand h2 { max-width: none } .same-hand { padding-top: 0; display: grid; gap: 1.1rem } .same-hand p { font-size: 1.16rem }
+.cut { --cut: 56%; position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 3px; background: var(--cab-deep); margin-top: clamp(1rem, 2.4vw, 2rem) } .cut > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.cut-train { clip-path: inset(0 calc(100% - var(--cut)) 0 0) }
+.cut-line { position: absolute; top: 0; bottom: 0; left: var(--cut); width: 5px; margin-left: -2.5px; background: var(--enamel); pointer-events: none } .cut-line img { position: absolute; left: 50%; top: 78%; width: 68px; height: 68px; max-width: none; margin: -34px 0 0 -34px; filter: drop-shadow(0 4px 8px #0e1a1499) }
+.cut input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y } .cut:has(input:focus-visible) { outline: 3px solid var(--vermilion); outline-offset: 3px }
+@media (max-width: 700px) { .same-hand { padding-inline: 0 } .same-hand > :not(.cut) { margin-inline: var(--edge) } .cut { aspect-ratio: 1; border-radius: 0 } .cut-line img { width: 58px; height: 58px; margin: -29px 0 0 -29px } }
+
 .own { background: var(--bottle); color: var(--enamel); display: grid; gap: clamp(2rem, 5vw, 4rem) }
 .own form { display: grid; gap: 1.1rem; max-width: 46rem; margin-top: clamp(1.4rem, 3vw, 2.4rem); justify-items: start }
 .own label { font-size: 1.16rem }
@@ -181,6 +192,7 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 2px
 .doc { max-width: 96rem } .doc .lead { font-size: clamp(1.28rem, 2vw, 1.7rem); line-height: 1.36; max-width: 38rem; margin-top: 1.2rem } .doc > .btn { margin-top: 3rem }
 .signals { list-style: none; margin: clamp(2rem, 5vw, 4rem) 0 0; padding: 0; display: grid; gap: 1.8rem 3rem } .signals li { display: grid; grid-template-columns: auto 1fr; gap: 1.1rem; align-items: start } .signals img { width: 64px; height: 64px } .signals h2 { font-size: 1.9rem; line-height: 1.15 }
 .doc section { display: grid; gap: 1.1rem; border-top: 2px solid var(--ink); margin-top: clamp(3rem, 7vw, 6rem); padding-top: 1.3rem } .doc section h2 { font-size: clamp(1.8rem, 3.2vw, 2.7rem) } .doc section > div { display: grid; gap: 1.1rem; min-width: 0; max-width: 47rem }
+.doc-pic { width: 100%; height: auto; border-radius: 3px }
 .doc ul:not(.signals) { margin: 0; padding-left: 1.15rem; display: grid; gap: .5rem }
 .scroll-x { overflow-x: auto } table { border-collapse: collapse; width: 100% } th, td { text-align: left; vertical-align: top; padding: .75rem 1rem .75rem 0; border-top: 1.5px solid #13211b59 } thead th { border-top: 0; font-weight: 600 }
 td:last-child, th:last-child { padding-right: 0; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right }

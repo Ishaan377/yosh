@@ -72,6 +72,7 @@ export function How() {
         <section>
           <h2>Where the idea comes from</h2>
           <div>
+              <img className="doc-pic" src="/art/cut-train.webp" alt="A train driver’s view: a white-gloved hand points at a green signal beside the track." loading="lazy" width="1920" height="1080" />
             <p>Japanese railway crews began calling signals aloud over a century ago, and added pointing in the late 1920s. Japan’s Railway Technical Research Institute found that errors fall to one-sixth (<a href="https://www.nippon.com/en/japan-topics/g02575/">Nippon.com</a>). “Yosh!” is what people often shout in Japan when a check is done: all good!</p>
             <p>An earlier project by <a href="https://github.com/yorifuji/YubisashiClassifier">yorifuji</a> detected the pointing gesture with an Apple Watch.</p>
           </div>

@@ -8,6 +8,7 @@ import { OwnLine } from './OwnLine.tsx'
 import { RESULTS as R } from './results.ts'
 import { Ride } from './Ride.tsx'
 import { clock } from './Stamp.tsx'
+import { TrainToHome } from './TrainToHome.tsx'
 
 export function Home() {
   const [runs, setRuns] = useState(() => loadRuns()), [own, setOwn] = useState(loadOwnLine)
@@ -16,6 +17,11 @@ export function Home() {
     <main>
       {done.length ? <Clear><Answers marks={done} onClear={() => { clearRuns(); setRuns([]) }} /></Clear> : <Ride bar={<Bar here="home" />} opening={<Question />} />}
       <Lines />
+      <section className="part same-hand">
+        <h2>The same hand, at home</h2>
+        <p>Drag the lamp. On the left, a train driver points at a signal, as crews in Japan have done for about a century. On the right, it’s your hallway.</p>
+        <TrainToHome />
+      </section>
       <OwnLine line={own} onLine={setOwn} />
       <section className="mornings on-dark">
         <picture><source media="(max-aspect-ratio: 95/100)" srcSet="/test/teaser-tall.webp" /><img src="/test/teaser-wide.webp" alt="A hallway kitchen in the morning, seen on the way out. The tap has been left running." loading="lazy" /></picture>
