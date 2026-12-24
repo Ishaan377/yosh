@@ -395,6 +395,7 @@ def apply(s, tick=0):
     D.objects["knob-turn-0"].rotation_euler = (R(90 * s["stove"]), 0, 0); D.objects["lever"].rotation_euler = (0, 0, R(35 * s["tap"])); D.objects["door"].rotation_euler = (0, 0, R(86 * s["door"])); D.objects["thumb-turn"].rotation_euler = (0, R(90 * s.get("lock", 0)), 0)
     D.lights["lamp-light"].energy = 26 * s["lamp"]; next(n for n in D.materials["globe"].node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Emission Strength"].default_value = 5.5 * s["lamp"]
     for k in STOPS:
+        if f"signal-{k}-red" not in D.lights: continue  # a hallway without signs
         for colour, lit in (("red", not s["go"][k]), ("green", s["go"][k])): D.lights[f"signal-{k}-{colour}"].energy = 0.9 if lit else 0; next(n for n in MATS[f"lens-{k}-{colour}"].node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Emission Strength"].default_value = 3.2 if lit else 0
 
 

@@ -1,9 +1,10 @@
 /** Short synthesised cues. Off until someone taps, and easy to mute. */
 let ctx: AudioContext | undefined
-let muted = localStorage.getItem('yosh-muted') === '1'
+let muted = false
+try { muted = localStorage.getItem('yosh-muted') === '1' } catch { /* storage is blocked: start with sound */ }
 
 export const isMuted = () => muted
-export function setMuted(m: boolean) { muted = m; localStorage.setItem('yosh-muted', m ? '1' : '0') }
+export function setMuted(m: boolean) { muted = m; try { localStorage.setItem('yosh-muted', m ? '1' : '0') } catch { /* then it holds until the page closes */ } }
 
 function tone(at: number, hz: number, len: number, type: OscillatorType, gain: number) {
   const c = ctx!, o = c.createOscillator(), g = c.createGain()

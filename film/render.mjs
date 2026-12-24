@@ -10,6 +10,7 @@ const open = async () => {
   await p.goto('http://localhost:4310/film/index.html'); await p.waitForFunction(() => document.title === 'ready', null, { timeout: 60_000 })
   return { p, shot: async (t) => { await p.evaluate((t) => window.seek(t), t); return Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 94, optimizeForSpeed: true })).data, 'base64') } }
 }
+if (out.endsWith('.png') && !stills.length) { console.log('Which moments?'); process.exit(1) }
 if (stills.length) {
   const { shot } = await open(); for (const s of stills) writeFileSync(out.replace('.png', `-${s}.jpg`), await shot(Number(s))); await b.close(); process.exit(0)
 }

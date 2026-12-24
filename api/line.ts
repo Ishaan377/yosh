@@ -20,7 +20,7 @@ export async function POST(request: Request): Promise<Response> {
   if (!wish) return reply(400, { error: 'bad request' })
   if (overLimit(Date.now())) return reply(429, { error: 'busy' })
   try {
-    const line = parseLine(await ask({ key, name: 'line', schema: SCHEMA, content: LINE_PROMPT(wish), maxTokens: 900, timeouts: [14_000, 9000] }))
+    const line = parseLine(await ask({ key, name: 'line', schema: SCHEMA, content: LINE_PROMPT(wish), maxTokens: 900, patience: 5000, limit: 22_000 }))
     return line ? reply(200, line) : reply(502, { error: 'no answer' })
   } catch (e) {
     return reply(e instanceof Error && e.message === 'busy' ? 429 : 502, { error: 'no answer' })

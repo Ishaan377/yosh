@@ -17,7 +17,7 @@ export async function POST(request: Request): Promise<Response> {
   if (overLimit(Date.now())) return reply(429, { error: 'busy' })
   try {
     const content = [{ type: 'text', text: PROMPT(look.claim, look.kind) }, { type: 'image_url', image_url: { url: look.image } }]
-    return reply(200, parseVerdict(await ask({ key, name: 'check', schema: SCHEMA, content, maxTokens: 160, timeouts: [6500, 4500] })))
+    return reply(200, parseVerdict(await ask({ key, name: 'check', schema: SCHEMA, content, maxTokens: 160, patience: 1800, limit: 9500 })))
   } catch (e) {
     return reply(e instanceof Error && e.message === 'busy' ? 429 : 502, { error: 'no answer' })
   }

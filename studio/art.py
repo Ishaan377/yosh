@@ -58,19 +58,19 @@ def skin(tone):
     m = H.mat("skin", tone, 0.46, bump=0.18, bump_scale=420, vary=0.06, vary_scale=22); b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); b.inputs["Subsurface Weight"].default_value = 0.22; b.inputs["Subsurface Radius"].default_value = (0.012, 0.004, 0.002); return m
 
 
-def bare(tone):
+def bare(tone, cuff):
     pts, F, J = G.pose(G.POINT, G.load()); root = bpy.data.objects.new("hand", None); bpy.context.scene.collection.objects.link(root); me = bpy.data.meshes.new("skin"); me.from_pydata(pts, [], F); me.validate(); me.update(); o = bpy.data.objects.new("skin", me); bpy.context.scene.collection.objects.link(o); o.parent = root; me.materials.append(skin(tone))
     for kind, kw in (("WELD", {"merge_threshold": 0.0002}), ("SMOOTH", {"factor": 0.3, "iterations": 2}), ("SUBSURF", {"levels": 2, "render_levels": 3})):
         m = o.modifiers.new(kind, kind)
         for k, v in kw.items(): setattr(m, k, v)
     for p in me.polygons: p.use_smooth = True
-    G.ring("forearm", [(0.01, 0.0285, 0.0205, 0), (-0.02, 0.029, 0.0215, 0), (-0.09, 0.033, 0.027, 0.01), (-0.2, 0.039, 0.034, 0.01)], skin(tone), root); G.sleeve(root, 0.034); return root, J
+    G.ring("forearm", [(0.01, 0.0285, 0.0205, 0), (-0.02, 0.029, 0.0215, 0), (-0.09, 0.033, 0.027, 0.01), (-0.2, 0.039, 0.034, 0.01)], skin(tone), root); G.sleeve(root, cuff); return root, J
 
 
 def hands(out):
     """The same gesture twice: as a hand tracker expects it, and as its owner sees it."""
     for name in ("front", "own"):
-        eye = studio(1600, 1200, 128, False, at=(0, 0, 0), aim=(0, 1, 0), lens=42); bpy.context.view_layer.update(); H.box("wall", (-4, 1.7, -3), (4, 1.8, 3), H.mat("wall", H.GREEN, 0.5, bump=0.1, bump_scale=90, vary=0.04), 0); root, J = bare("#a9744f")
+        eye = studio(2400, 1800, 96, False, at=(0, 0, 0), aim=(0, 1, 0), lens=42); bpy.context.view_layer.update(); H.box("wall", (-4, 1.7, -3), (4, 1.8, 3), H.mat("wall", H.GREEN, 0.5, bump=0.1, bump_scale=90, vary=0.04), 0); root, J = bare("#a9744f", 0.055 if name == "front" else 0.004)
         if name == "front": root.rotation_mode = "XYZ"; root.location = (0.012, 0.52, -0.105); root.rotation_euler = Euler((R(84), R(6), R(180)), "XYZ")
         else: G.aim(root, J, eye, (-0.05, 1.7, 0.21), come_from=(0.16, -0.62), gap=0.05, depth=0.50, lean=71)
         bpy.context.scene.view_settings.exposure = 0.75; render(f"{out}/hand-{name}.png")
@@ -134,5 +134,12 @@ def teaser(out):
     at, aim = EYES["t"][:2]; morning(0); H.camera(at, aim, 41.6); H.engine(1300, 1500, 110); render(f"{out}/gate-test.png")
 
 
+def arrival(out):
+    """The end of a run: every signal is green, and the front door is opening."""
+    x = H.TRACK
+    for name, at, aim, lens, w, h in (("wide", (x - 0.05, 5.35, 1.44), (x + 0.02, 9, 1.27), 22, 2560, 1440), ("tall", (x - 0.02, 5.25, 1.46), (x + 0.02, 9, 1.02), 20, 1080, 1920)):
+        H.build({"door": 0.62, "go": {k: True for k in H.STOPS}, "morning": "bright"}); H.camera(at, aim, lens); H.engine(w, h, 80); render(f"{out}/arrival-{name}.png")
+
+
 if __name__ == "__main__":
-    a = sys.argv[sys.argv.index("--") + 1:]; os.makedirs(a[1], exist_ok=True); {"lamps": lamps, "glove": glove, "hands": hands, "gates": gates, "mornings": mornings, "teaser": teaser}[a[0]](*a[1:])
+    a = sys.argv[sys.argv.index("--") + 1:]; os.makedirs(a[1], exist_ok=True); {"lamps": lamps, "glove": glove, "hands": hands, "gates": gates, "mornings": mornings, "teaser": teaser, "arrival": arrival}[a[0]](*a[1:])

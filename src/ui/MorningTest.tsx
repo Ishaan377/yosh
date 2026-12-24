@@ -46,7 +46,7 @@ export function MorningTest() {
           <h1>Fourteen mornings</h1>
           <p>You’re leaving for work. Glance down the hallway and go. Press Stop only if something has been left on or open.</p>
           <p>Each morning lasts less than two seconds, because that’s about what we give it.<span className="keys"> On a keyboard, Space goes and S stops.</span></p>
-          <button className="btn" disabled={!loaded} onClick={() => setDay(0)}>{loaded ? 'Start the first morning' : `Loading the mornings, ${ready} of ${pictures.length}`}</button>
+          <div className="gate-go"><button className="btn" disabled={!loaded} onClick={() => setDay(0)}>{loaded ? 'Start the first morning' : `Loading the mornings, ${ready} of ${pictures.length}`}</button></div>
         </div>
       </main>
     )

@@ -12,7 +12,7 @@ const EXAMPLE = { wish: 'closing the chemistry lab', calls: ['Gas tap shut', 'Wa
 export function OwnLine({ line, onLine }: { line: Line | null; onLine: (l: Line | null) => void }) {
   const [wish, setWish] = useState(''), [state, setState] = useState<'idle' | 'writing' | 'failed'>('idle')
   const write = async (text: string) => {
-    if (text.trim().length < 3) return
+    if (text.trim().length < 3 || state === 'writing') return
     setState('writing')
     try {
       const res = await fetch('/api/line', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ wish: text }), signal: AbortSignal.timeout(25_000) })
@@ -27,10 +27,10 @@ export function OwnLine({ line, onLine }: { line: Line | null; onLine: (l: Line 
         <h2>Worried about something else?</h2>
         <form onSubmit={(e) => { e.preventDefault(); void write(wish) }}>
           <label htmlFor="wish">Tell Yosh, in any language. An AI writes the stops, and you do the checking.</label>
-          <input id="wish" value={wish} onChange={(e) => setWish(e.target.value)} maxLength={160} autoComplete="off" placeholder="I always forget the…" />
+          <textarea id="wish" rows={1} value={wish} onChange={(e) => setWish(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); void write(wish) } }} maxLength={160} autoComplete="off" enterKeyHint="go" placeholder="I always forget the…" />
           <button className="btn plain-btn" disabled={state === 'writing'}>{state === 'writing' ? 'Writing your line…' : 'Write my line'}</button>
         </form>
-        <p className="suggest">Or start with {IDEAS.map((i, n) => <span key={i}>{n === IDEAS.length - 1 ? 'or ' : ''}<button disabled={state === 'writing'} onClick={() => { setWish(i); void write(i) }}>{i}</button>{n < IDEAS.length - 1 ? ', ' : '.'}</span>)}</p>
+        <p className="suggest">Or start with {IDEAS.flatMap((i, n) => [<span key={i}>{n === IDEAS.length - 1 ? 'or ' : ''}<button disabled={state === 'writing'} onClick={() => { setWish(i); void write(i) }}>{i}</button>{n < IDEAS.length - 1 ? ',' : '.'}</span>, ' '])}</p>
         {state === 'failed' && <p className="wrong" role="alert">That didn’t work. Wait a minute and try again, or use other words.</p>}
       </div>
       {!line && <div className="own-example"><p>For “{EXAMPLE.wish}”, it wrote this:</p><ol className="track">{EXAMPLE.calls.map((c) => <li key={c}>{c}!</li>)}</ol></div>}

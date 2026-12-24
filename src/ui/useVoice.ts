@@ -25,8 +25,9 @@ export function useVoice(input: ((ctx: AudioContext) => AudioNode) | null, phras
     if (!input) return
     load()
     const w = worker!
-    let busy = false, id = 0, gone = false
+    let busy = false, id = 0, gone = false, deaf = false
     const onMessage = ({ data }: MessageEvent<FromListener>) => {
+      if (deaf) return // the model may be ready, but no sound reaches it
       if (data.type === 'progress') setStatus((s) => (s.state === 'ready' ? s : { state: 'loading', done: Math.max(data.done, s.state === 'loading' ? s.done : 0) }))
       if (data.type === 'ready') setStatus({ state: 'ready' })
       if (data.type === 'failed') { busy = false; setStatus((s) => (s.state === 'ready' ? s : { state: 'failed' })) }
@@ -35,7 +36,11 @@ export function useVoice(input: ((ctx: AudioContext) => AudioNode) | null, phras
     w.addEventListener('message', onMessage)
     w.postMessage({ type: 'load' } satisfies ToListener) // answers "ready" at once if it already is
 
-    const ctx = new AudioContext(), resample = createResampler(ctx.sampleRate, RATE)
+    /** Without sound, the person can still tap the call instead of saying it. */
+    const giveUp = () => { deaf = true; if (!gone) setStatus({ state: 'failed' }) }
+    let ctx: AudioContext
+    try { ctx = new AudioContext() } catch { giveUp(); return () => w.removeEventListener('message', onMessage) }
+    const resample = createResampler(ctx.sampleRate, RATE)
     void ctx.resume()
     const source = input(ctx)
     const splitter = createSplitter(RATE, (audio) => {
@@ -44,12 +49,12 @@ export function useVoice(input: ((ctx: AudioContext) => AudioNode) | null, phras
       w.postMessage({ type: 'hear', id: ++id, audio, phrases: cb.current.phrases() } satisfies ToListener)
     })
     let node: AudioWorkletNode | undefined
-    void ctx.audioWorklet.addModule('/tap-worklet.js').then(() => {
+    void Promise.resolve().then(() => ctx.audioWorklet.addModule('/tap-worklet.js')).then(() => {
       if (gone) return
       node = new AudioWorkletNode(ctx, 'tap')
       node.port.onmessage = (e: MessageEvent<Float32Array>) => splitter.push(resample(e.data))
       source.connect(node)
-    }).catch(() => { if (!gone) setStatus({ state: 'failed' }) })
+    }).catch(giveUp)
     return () => { gone = true; w.removeEventListener('message', onMessage); node?.disconnect(); void ctx.close() }
   }, [input, load])
 

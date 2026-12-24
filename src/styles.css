@@ -33,6 +33,7 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 2px
 .btn:disabled { background: var(--ink-2); cursor: progress }
 .link { font: inherit; font-weight: 600; background: none; border: 0; padding: .7rem 0; min-height: 48px; color: inherit; cursor: pointer; text-align: left; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .26em; display: inline-flex; align-items: center }
 .plain-btn { background: var(--enamel); color: var(--ink) }
+.plain-btn:disabled { background: #cdd3c6 }
 @media (hover: none) { .keys { display: none } }
 @media (hover: hover) { .btn:hover:not(:disabled) { background: var(--dado) } .plain-btn:hover:not(:disabled) { background: #fff } .link:hover { text-decoration-thickness: 4px } }
 
@@ -92,7 +93,7 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 2px
 .ride-map button { font: inherit; font-weight: 600; font-size: 1rem; color: inherit; width: 100%; text-align: left; background: none; border: 0; cursor: pointer; padding: .55rem 0 .3rem; min-height: 48px; position: relative }
 .ride-map button::before, .ride-map button::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: #f4f3ea52 }
 .ride-map button::after { background: var(--enamel); transform: scaleX(var(--done, 0)); transform-origin: left }
-.stills { display: grid }
+.stills { display: grid } .stills .ride-shade { opacity: 1 }
 .stills figure { margin: 0; position: relative; min-height: 78svh; display: grid; align-items: end; color: var(--enamel) }
 .stills figure > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
 .stills .stop-words { position: relative; bottom: auto; padding: 0 0 2.4rem }
@@ -109,7 +110,8 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 2px
 @media (min-aspect-ratio: 95/100) {
   /* On a wide screen the words are at the bottom left, so the shade is too. The glove stays in the light. */
   .clear .opening-rest { display: flex; flex-direction: column-reverse; justify-content: flex-end; align-items: start } /* so that opening a proof never moves the buttons */
-  .mornings.on-dark::before, .ride-shade { inset: 0; background: radial-gradient(ellipse 72% 92% at 0% 100%, #12241cf5 0%, #12241ceb 22%, #12241ccc 40%, #12241c96 57%, #12241c54 73%, #12241c1f 87%, transparent) }
+  .mornings.on-dark::before { inset: 0; background: radial-gradient(ellipse 62% 74% at 0% 100%, #12241cf5 0%, #12241ceb 24%, #12241ccf 44%, #12241c96 62%, #12241c4d 78%, #12241c17 91%, transparent) }
+  .ride-shade { inset: 0; background: radial-gradient(ellipse 72% 92% at 0% 100%, #12241cf5 0%, #12241ceb 22%, #12241ccc 40%, #12241c96 57%, #12241c54 73%, #12241c1f 87%, transparent) }
   .ride-map { right: auto; width: min(52vw, 50rem) }
 }
 @media (max-height: 520px) and (min-aspect-ratio: 95/100) {
@@ -119,11 +121,14 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 2px
   .stop-words { bottom: 4.6rem; width: 50vw } .stop-words h2 { font-size: 2.8rem }
 }
 
-@media (max-aspect-ratio: 95/100) and (max-height: 700px) {
-  .extra { display: none } .ride-shade { inset: 0; background: linear-gradient(to top, #12241cf5 0%, #12241ceb 32%, #12241cd6 50%, #12241c96 62%, #12241c3d 74%, transparent 86%) }
+/* An iPhone shows about 390 by 660 once Safari's bars are there. */
+@media (max-aspect-ratio: 95/100) and (max-height: 760px) {
+  .extra { display: none } .ride-shade { inset: 24% 0 0; background: linear-gradient(to top, #12241cf5 0%, #12241ceb 32%, #12241cdb 48%, #12241cb0 58%, #12241c6b 69%, #12241c2b 82%, transparent 95%) }
   .clear .ride-stage::after { content: ''; position: absolute; inset: 0 0 38%; background: linear-gradient(to bottom, #b0baac 0%, #b0baacf5 48%, #b0baacb8 68%, #b0baac52 86%, transparent) }
   .clear .opening, .clear .bar { z-index: 2 }
 }
+@media (max-aspect-ratio: 95/100) and (max-height: 760px) { .ride.clear .ride-shade { inset: 50% 0 0 } }
+@media (max-aspect-ratio: 95/100) and (max-height: 600px) { .clear .ride-stage::after { inset: 0 0 34% } .ride-shade { inset: 0; background: linear-gradient(to top, #12241cf5 0%, #12241ceb 32%, #12241cd6 50%, #12241c96 62%, #12241c3d 74%, transparent 86%) } }
 
 /* Home: the rest */
 .part { padding: clamp(4rem, 10vw, 8.5rem) var(--edge) }
@@ -139,16 +144,18 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 2px
 .own { background: var(--bottle); color: var(--enamel); display: grid; gap: clamp(2rem, 5vw, 4rem) }
 .own form { display: grid; gap: 1.1rem; max-width: 46rem; margin-top: clamp(1.4rem, 3vw, 2.4rem); justify-items: start }
 .own label { font-size: 1.16rem }
-.own input { width: 100%; font: 600 clamp(1.7rem, 4vw, 2.9rem)/1.2 'Barlow Semi Condensed', Barlow, sans-serif; color: inherit; background: none; border: 0; border-bottom: 3px solid var(--enamel); border-radius: 0; padding: .2rem 0 .5rem; outline-offset: 6px }
-.own input::placeholder { color: #f4f3ea85 }
+.own textarea { field-sizing: content; resize: none; display: block; width: 100%; font: 600 clamp(1.7rem, 4vw, 2.9rem)/1.2 'Barlow Semi Condensed', Barlow, sans-serif; color: inherit; background: none; border: 0; border-bottom: 3px solid var(--enamel); border-radius: 0; padding: .2rem 0 .5rem; transition: border-color .15s, box-shadow .15s }
+.own textarea:focus-visible { outline: none; border-color: #9fe0bd; box-shadow: 0 4px 0 #9fe0bd } /* a thick, bright line takes the place of the usual ring */
+.own textarea::placeholder { color: #f4f3ea85 }
 .suggest { margin: 0; font-size: 1.06rem; line-height: 2 }
+.suggest span { white-space: nowrap }
 .suggest button { font: inherit; color: inherit; background: none; border: 0; padding: .3rem 0; cursor: pointer; text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1.5px }
 .wrong { background: var(--vermilion); color: #fff; padding: .8rem 1rem; border-radius: 3px; font-weight: 600 }
 .own-result { display: grid; gap: 1.6rem; justify-items: start; animation: uncover .6s var(--out) both }
 @keyframes uncover { from { clip-path: inset(0 0 100% 0) } to { clip-path: inset(0 0 0 0) } }
-.own-example { display: grid; gap: .6rem }
+.own-example { display: grid; gap: .6rem } .own-result h3 { font-size: clamp(1.7rem, 2.9vw, 2.7rem); line-height: 1 }
 .track { list-style: none; margin: 0; padding: 0; display: grid; align-self: stretch; justify-self: stretch }
-.track li { position: relative; padding: .55rem 0 .55rem 2.4rem; min-height: 56px; display: grid; align-content: center; font-weight: 600; font-size: 1.3rem; line-height: 1.15 }
+.track li { position: relative; padding: .55rem 0 .55rem 2.4rem; min-height: clamp(56px, 4.6vw, 74px); display: grid; align-content: center; font-weight: 600; font-size: clamp(1.3rem, 2vw, 1.9rem); line-height: 1.15 }
 .track li::before { content: ''; position: absolute; left: .55rem; top: 0; bottom: 0; width: 6px; background: var(--rail, #f4f3ea) }
 .track li:first-child::before { top: 50% } .track li:last-child::before { bottom: 50% }
 .track li::after { content: ''; position: absolute; left: 0; top: 50%; width: 1.5rem; height: .6rem; margin-top: -.3rem; background: var(--rail, #f4f3ea); border-radius: 1px }
@@ -182,7 +189,9 @@ td:last-child, th:last-child { padding-right: 0; white-space: nowrap; font-weigh
 .gate { min-height: 100svh; display: grid; grid-template-rows: auto minmax(27svh, 1fr) auto }
 .gate-pic { position: relative; min-height: 0 } .gate-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
 .gate-words { padding: 1.5rem var(--edge) max(1.6rem, env(safe-area-inset-bottom)); display: grid; gap: .85rem; justify-items: start }
-.gate-words h1 { font-size: clamp(2.6rem, 6vw, 5rem) } .gate-words .btn { width: 100% }
+.gate-words h1 { font-size: clamp(2.6rem, 6vw, 5rem) } .gate-words .btn { width: 100%; padding-inline: .4rem; font-size: clamp(1rem, 5.5vw, 1.16rem) }
+.gate-go { display: grid; justify-items: start; gap: .2rem; justify-self: stretch }
+@media (max-width: 899px) { .gate-go { position: sticky; bottom: 0; padding: 1.1rem 0 max(.7rem, env(safe-area-inset-bottom)); margin-bottom: calc(-1 * max(1.6rem, env(safe-area-inset-bottom))); background: linear-gradient(to top, var(--cab) 0%, var(--cab) 82%, #b7c4b2b3 91%, #b7c4b200 100%) } }
 .gate-words .facts { font-size: 1.02rem; display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none }
 
 /* ------------------------------------------------------------------ A run */
@@ -200,7 +209,7 @@ td:last-child, th:last-child { padding-right: 0; white-space: nowrap; font-weigh
 .lamps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 1.5rem }
 .lamps li { display: flex; align-items: center; gap: .55rem; font-weight: 600; font-size: 1.12rem }
 .bulb { position: relative; width: 50px; height: 50px } .bulb img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .1s linear } .bulb img.on { opacity: 1 }
-.busy .bulb img.on { animation: blink .7s steps(2, jump-none) infinite } @keyframes blink { to { opacity: 0 } }
+.busy .bulb img.on:not(:first-child) { animation: blink .7s steps(2, jump-none) infinite } @keyframes blink { to { opacity: 0 } }
 .say-it { display: grid; gap: .55rem } .say-it > div { display: flex; gap: .7rem } .say-it input { flex: 1; min-width: 0; font: 600 1.25rem Barlow, sans-serif; color: var(--ink); background: var(--enamel); border: 0; border-radius: 3px; padding: .5rem .9rem; min-height: 58px }
 .run-stamp { position: absolute; z-index: 3; left: 50%; top: 45%; width: 13.5rem; height: 13.5rem; margin: -6.75rem 0 0 -6.75rem; background: var(--enamel); border-radius: 50%; display: grid; place-items: center; --w: 12.4rem }
 .halt { position: absolute; z-index: 3; inset: auto 0 0; background: var(--vermilion); color: #fff; padding: 1.7rem var(--edge) max(1.5rem, env(safe-area-inset-bottom)); display: grid; gap: .7rem; justify-items: start; animation: rise .3s var(--out) both }
@@ -222,8 +231,14 @@ td:last-child, th:last-child { padding-right: 0; white-space: nowrap; font-weigh
 @media (max-width: 370px) { .sign-board { min-width: 162px } .signal { width: 38px } }
 
 /* ------------------------------------------------------------------ The ticket at the end of a line */
-.arrive { display: grid; gap: clamp(1.6rem, 4vw, 3rem); padding: clamp(1rem, 4vw, 3rem) var(--edge) 4rem; justify-items: start }
-.arrive-words { display: grid; gap: 1rem; justify-items: start; max-width: 32rem }
+.arrival { position: relative; min-height: 100svh; isolation: isolate } .arrival .bar-end { background: var(--enamel); border-radius: 3px; padding-left: 1rem; margin-right: -.6rem }
+.arrival > picture { position: absolute; inset: 0 0 auto; height: 100svh; z-index: -1 } .arrival > picture img { width: 100%; height: 100%; object-fit: cover; object-position: 25% 50% }
+@media (max-aspect-ratio: 3/2) { .arrival > picture img { object-position: 0 50% } }
+.arrive { display: grid; gap: 1.8rem; padding: 1rem var(--edge) 0; justify-items: start }
+.arrive-words { display: grid; gap: .9rem; justify-items: start; max-width: 30rem } .arrive .btn { width: 100% }
+/* The picture melts into the page, so the words stand on plain colour. */
+@media (max-width: 899px) { .arrival > picture { height: 72svh } .arrival > picture::after { content: ''; position: absolute; inset: 26% 0 -1px; background: linear-gradient(to top, var(--cab) 0%, #b7c4b2fa 26%, #b7c4b2e0 44%, #b7c4b299 60%, #b7c4b24d 76%, #b7c4b214 91%, transparent) } .arrival > picture img { object-position: 50% 30% }
+  .arrive { padding-top: 31svh; gap: 1.3rem } .arrive h1 { font-size: min(14.5vw, 5rem) } .arrive-words { display: contents } .ticket { order: 1 } .arrive p { order: 2 } .arrive .gate-go { order: 3; margin-bottom: 0 } }
 .ticket { width: min(100%, 27rem); color: #1d221c; background: #ece6d0 url('/art/ticket.webp') center / cover; border-radius: 5px; padding: 1.35rem 1.4rem 1.5rem; display: grid; gap: .95rem; font-weight: 600; filter: drop-shadow(0 14px 18px #2b402f59); -webkit-mask: radial-gradient(circle 13px at 100% 5.4rem, transparent 97%, #000) ; mask: radial-gradient(circle 13px at 100% 5.4rem, transparent 97%, #000); transform-origin: 50% 0 }
 .ticket.prints { animation: prints .8s var(--out) both } @keyframes prints { from { clip-path: inset(0 0 100% 0); transform: translateY(-1.5rem) } to { clip-path: inset(0 0 -10% 0) } }
 .ticket-top { display: flex; justify-content: space-between; align-items: baseline; font-size: .98rem }
@@ -252,10 +267,11 @@ td:last-child, th:last-child { padding-right: 0; white-space: nowrap; font-weigh
 @media (min-width: 900px) {
   .signals { grid-template-columns: repeat(3, 1fr) } .signals li { grid-template-columns: 1fr; gap: .6rem; align-content: start } .signals img { width: 84px; height: 84px }
   .doc section { grid-template-columns: 1fr 1.7fr; column-gap: 4rem } .doc section h2 { position: sticky; top: 2rem; align-self: start; max-width: 11ch }
+  .foot { grid-template-columns: 1fr 1.5fr; column-gap: 4rem } .foot p:first-child { grid-row: span 2 }
   .pair { gap: 1.6rem } .score { grid-template-columns: 1fr 1fr }
   .own { grid-template-columns: 1.3fr 1fr; align-items: start }
-  .gate { grid-template: auto 1fr / 1fr 1.1fr } .gate .bar { grid-column: 1; grid-row: 1 } .gate-pic { grid-column: 2; grid-row: 1 / -1 } .gate-words { align-content: center; gap: 1.2rem; padding-bottom: 4rem; max-width: 40rem } .gate-words .btn { width: auto }
-  .arrive { grid-template-columns: 1fr auto; align-items: start; gap: 5rem; padding-top: 4rem } .verdict { grid-template-columns: 1.5fr 1fr; align-items: center; padding-top: 1rem }
+  .gate { grid-template: auto 1fr / 1fr 1.1fr } .gate .bar { grid-column: 1; grid-row: 1 } .gate-pic { grid-column: 2; grid-row: 1 / -1 } .gate-words { align-content: center; gap: 1.2rem; padding-bottom: 4rem; max-width: 40rem } .gate-words .btn { width: auto; padding-inline: 1.7rem }
+  .arrive { grid-template: auto 1fr / 1fr 24.5rem; column-gap: 3rem; padding-top: clamp(1rem, 6svh, 4rem); padding-bottom: 3rem } .arrive-words { max-width: min(27rem, 27vw) } .arrive h1 { font-size: clamp(2.6rem, 5.8vw, 6.6rem) } .arrive .gate-go { grid-row: 2; grid-column: 1; align-self: start } .arrive .btn { width: auto } .ticket { grid-row: 1 / -1; grid-column: 2; align-self: start; rotate: 1.6deg } .found { min-height: 100svh; display: grid; grid-template-rows: auto 1fr } .verdict { grid-template-columns: 1.9fr 1fr; align-items: center; align-content: center; padding-top: 1rem } .verdict h1 { font-size: clamp(2.6rem, 4.5vw, 5.4rem) }
   .run-top { justify-items: start; padding-left: calc(var(--edge) + 60px) } .cue { padding-bottom: 2.4rem } .cue-say { font-size: 3.4rem }
   .run-top { --k: 1.05; transform: scale(var(--k)); transform-origin: 0 0; padding-left: calc((var(--edge) + 60px) / var(--k)) }
   .halt { inset: 0 auto 0 0; width: min(46vw, 40rem); align-content: end; animation-name: open } .halt h2 { font-size: min(27vh, 21vw); margin-bottom: .22em } .halt .btn { width: auto } @keyframes open { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0 0 0 0) } }

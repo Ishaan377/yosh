@@ -15,14 +15,14 @@ const draw = (jpg, x, y) => p.evaluate(async ([jpg, x, y]) => {
   for (const [w, colour] of [[7, '#16233f'], [3.5, '#ffc91f']]) { g.lineWidth = w; g.strokeStyle = colour; g.beginPath(); g.arc(x * c.width, y * c.height, r, 0, Math.PI * 2); g.stroke() }
   return c.toDataURL('image/jpeg', 0.82)
 }, [jpg, x, y])
-const rows = [], began = Date.now()
-await Promise.all(spots.map(async (s, i) => {
-  await new Promise((r) => setTimeout(r, i * 3100)) // the server allows 20 a minute
-  const image = await draw('data:image/jpeg;base64,' + readFileSync(`${photos}/${s.file}`, 'base64'), s.x, s.y), t = Date.now()
-  let res, tries = 0
-  do { if (tries) await new Promise((r) => setTimeout(r, 65_000)); res = await POST(new Request('http://x/api/look', { method: 'POST', body: JSON.stringify({ image, claim: CLAIM[s.thing] }) })) } while (res.status !== 200 && ++tries < 3)
-  rows.push({ ...s, status: res.status, tries, ms: Date.now() - t, ...(await res.json()) })
-}))
+const rows = [], began = Date.now(), pause = (ms) => new Promise((r) => setTimeout(r, ms)), GAP = Number(process.env.GAP ?? 5500)
+// One photo at a time. Adaption allows about 25 calls a minute, and a slow answer costs two.
+for (const s of spots) {
+  const image = await draw('data:image/jpeg;base64,' + readFileSync(`${photos}/${s.file}`, 'base64'), s.x, s.y)
+  let res, tries = 0, t = 0
+  do { if (tries) await pause(25_000); t = Date.now(); res = await POST(new Request('http://x/api/look', { method: 'POST', body: JSON.stringify({ image, claim: CLAIM[s.thing] }) })) } while (res.status !== 200 && ++tries < 5)
+  rows.push({ ...s, status: res.status, tries, ms: Date.now() - t, ...(await res.json()) }); await pause(Math.max(0, GAP - (Date.now() - t)))
+}
 await b.close(); writeFileSync(out, JSON.stringify(rows, null, 1))
 const n = (truth, verdict) => rows.filter((r) => r.truth === truth && r.verdict === verdict).length, ms = rows.filter((r) => !r.tries).map((r) => r.ms).sort((a, z) => a - z)
 console.log(`unsafe: called safe ${n('unsafe', 'yes')}, stopped ${n('unsafe', 'no')}, unsure ${n('unsafe', 'unsure')}`); console.log(`safe: confirmed ${n('safe', 'yes')}, wrongly stopped ${n('safe', 'no')}, unsure ${n('safe', 'unsure')}`)

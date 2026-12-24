@@ -1,247 +1,129 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { Hall } from '../src/art/Hall.tsx'
-import { Shingo } from '../src/art/Shingo.tsx'
-import type { Morning } from '../src/core/morning.ts'
-import { PointIcon, SayIcon, SeeIcon } from '../src/ui/icons.tsx'
-import { Seal } from '../src/ui/RunView.tsx'
+import { Stamp } from '../src/ui/Stamp.tsx'
+import { RESULTS as R } from '../src/ui/results.ts'
 
-export interface Cue { id: string; start: number; end: number; text: string; own?: boolean }
-export interface Clip { name: string; from: number; start: number; end: number }
+/** The demo film. Every picture is a pure function of the time, so it can be drawn one frame at a time. */
+interface Cue { id: string; start: number; end: number; text: string; own?: boolean }
+interface Clip { name: string; from: number; start: number; end: number }
 export interface Timeline { length: number; cues: Cue[]; scenes: { name: string; start: number; end: number }[]; clips: Clip[]; sounds: { sound: string; at: number }[] }
 export interface Recording { times: number[]; marks: Record<string, number> }
-interface Props { t: number; line: Timeline; shots: Record<string, Recording>; hands: { file: string; yes: boolean }[]; scores: { photos: number; stock: number; ours: number } }
+interface Props { t: number; line: Timeline; shots: Record<string, Recording>; hands: { file: string }[]; reels: Record<string, number> }
 
-const clamp = (v: number) => Math.min(1, Math.max(0, v))
-const ease = (v: number) => 1 - (1 - clamp(v)) ** 3
+const A = '/film/assets', clamp = (v: number) => Math.min(1, Math.max(0, v)), ease = (v: number) => 1 - (1 - clamp(v)) ** 3, both = (v: number) => { const k = clamp(v); return k * k * (3 - 2 * k) }
 /** Goes from 0 to 1, starting at `from` and taking `len` seconds. */
 const go = (t: number, from: number, len = 0.5) => ease((t - from) / len)
-const rise = (k: number, by = 40): CSSProperties => ({ opacity: k, transform: `translateY(${(1 - k) * by}px)` })
-/** A stamp lands: big, then slightly too small, then right. */
-const thunk = (t: number, from: number): CSSProperties => { const k = clamp((t - from) / 0.32); return { opacity: clamp(k * 3), transform: `scale(${k < 0.7 ? 2.4 - 1.5 * (k / 0.7) : 0.9 + 0.1 * ((k - 0.7) / 0.3)}) rotate(-7deg)` } }
-const SAFE: Morning = { stove: 'safe', tap: 'safe', lamp: 'safe', door: 'safe' }
+/** Uncovers something from its left edge, the way the signs on the site appear. */
+const wipe = (k: number): CSSProperties => ({ clipPath: `inset(-10% ${(1 - k) * 100}% -20% 0)` })
+const shown = (k: number): CSSProperties => ({ opacity: k })
 
-export function Film({ t, line, shots, hands, scores }: Props) {
-  const scene = line.scenes.find((s) => t >= s.start && t < s.end) ?? line.scenes.at(-1)!
-  const cue = (id: string) => line.cues.find((c) => c.id === id)!
-  const a = scene.start, inn = go(t, a, 0.45)
-  const props = { t, a, cue, line, shots, hands, scores }
-  const S = { hook: Hook, trains: Trains, title: Title, run: Run, wrong: Wrong, rule: Rule, finger: Finger, train: Train, own: Own, later: Later, end: End }[scene.name] as (p: SceneProps) => ReactNode
-  return (
-    <div className="film">
-      <div className="set" style={{ opacity: scene.name === 'hook' ? 1 : inn }}><S {...props} /></div>
-      <Caption t={t} cues={line.cues} hide={scene.name === 'end'} light={scene.name === 'rule' || (scene.name === 'train' && t < cue('n13').start - 0.2)} />
-    </div>
-  )
+export function Film({ t, line, shots, hands, reels }: Props) {
+  const scene = line.scenes.find((s) => t < s.end) ?? line.scenes.at(-1)!, a = scene.start, cue = (id: string) => line.cues.find((c) => c.id === id)!, mine = line.clips.filter((c) => c.start >= a - 0.02 && c.start < scene.end - 0.02), clip = mine.filter((c) => c.start <= t + 0.001).at(-1) ?? mine[0]
+  const at = clip ? clip.from + Math.max(0, Math.min(t, clip.end) - clip.start) : 0, m = clip ? shots[clip.name]!.marks : {}
+  /** One picture of a shot that was rendered in Blender. */
+  const reel = (name: string) => <img className="full" src={`${A}/reel/${name}/${String(Math.min(reels[name]! - 1, Math.max(0, Math.round((t - a) * 30)))).padStart(4, '0')}.jpg`} alt="" />
+  /** The recording of the real app at this moment. */
+  const app = () => { const s = shots[clip!.name]!; let i = 0; while (i + 1 < s.times.length && s.times[i + 1]! <= at + 0.001) i++; return `${A}/shots/${clip!.name}/${i}.jpg` }
+  const phone = (style?: CSSProperties) => <div className="phone" style={style}><img src={app()} alt="" /></div>
+
+  let picture: ReactNode = null
+  switch (scene.name) {
+    case 'hook': {
+      const q = cue('n1').start + 2.55
+      picture = <>{reel('flame')}<div className="shade" style={shown(go(t, q - 0.3, 0.6))} /><h1 className="big low" style={wipe(go(t, q, 0.7))}>Did I turn off the stove?</h1></>; break
+    }
+    case 'trains': { const s = cue('n3').end - 2.5; picture = <>{reel('cab')}<p className="source" style={shown(go(t, s, 0.4))}>Railway Technical Research Institute, Japan</p></>; break }
+    case 'title': picture = reel('hall'); break
+    case 'run': {
+      const n5 = cue('n5'), begun = t >= n5.end + 0.2, stop = !begun || at < m.stamp1! + 1.65 ? 1 : at < m.stamp2! + 1.65 ? 2 : at < m.stamp3! + 1.65 ? 3 : 4, done = begun && at >= m[`stamp${stop}`]!, over = begun && at >= m.ticket!
+      const [name, before, after] = ([['Stove off!', 26, 45], ['Tap off!', 62, 80], ['Lights off!', 97, 115], ['Door locked!', 131, 148]] as const)[stop - 1]!, u = cue(`u${stop}`), stamped = line.sounds.filter((s) => s.sound === 'stamp' && s.at >= a)[stop - 1]!.at
+      const word = (i: number) => t >= n5.start + [0.1, 1.05, 2.0][i]!, on = begun ? [true, t >= u.end - 0.1, done] : [word(0), word(1), word(2)], zoom = 1.06 + (t - a) * 0.0012
+      picture = (
+        <>
+          <img className="full soft" src={`${A}/ride/${before}.jpg`} alt="" style={{ scale: String(zoom) }} /><img className="full soft" src={`${A}/ride/${after}.jpg`} alt="" style={{ scale: String(zoom), opacity: begun ? go(t, stamped, 0.25) : 0 }} /><div className="shade strong" />
+          <div className="lamps3">{['Point', 'Say', 'See'].map((l, i) => { const busy = begun && i === 2 && at >= m[`look${stop}`]! && !done; return <div key={l} style={shown(begun ? 1 : go(t, n5.start + [0.1, 1.05, 2.0][i]!, 0.3))}><img src={`/art/bulb-${busy ? 'amber' : on[i] ? 'green' : 'off'}.webp`} alt="" />{l}</div> })}</div>
+          {begun && !over && <h1 className="big low call"><span className="sig"><img src="/art/signal-off.webp" alt="" /><img src={`/art/signal-${done ? 'green' : 'red'}.webp`} alt="" /></span><span style={wipe(go(t, u.start, 0.4))}>{name}</span></h1>}
+          {over && <h1 className="big low" style={wipe(go(t, line.clips.find((c) => c.name === 'home' && c.from >= m.ticket!)!.start, 0.5))}>Off you go.</h1>}
+          {phone()}
+        </>
+      ); break
+    }
+    case 'wrong': {
+      if (clip!.name === 'flames') { picture = <img className="full" src={app()} alt="" />; break }
+      const hit = line.sounds.filter((s) => s.sound === 'stop' && s.at >= a)[1]!.at
+      picture = <><img className="full soft" src={`${A}/ride/45.jpg`} alt="" /><div className="shade strong" /><div className="full red" style={{ clipPath: `inset(0 ${(1 - go(t, hit, 0.45)) * 100}% 0 0)` }} /><h1 className="big low" style={wipe(go(t, cue('u6').start, 0.4))}>“Stove on!”</h1>{phone()}</>; break
+    }
+    case 'rule': {
+      const c = cue('n9'), stopAt = c.start + 1.75, never = c.start + 3.15, tell = c.start + 5.75, last = t >= tell
+      picture = (
+        <div className="full ink">
+          <h1 className="big rule"><span style={wipe(go(t, stopAt, 0.5))}>The AI can stop you.</span><span style={wipe(go(t, never, 0.6))}>It can never say yes for you.</span></h1>
+          <div className="lamps3 rule-lamps">{['Point', 'Say', 'See'].map((l, i) => <div key={l}><img src={`/art/bulb-${i < 2 ? 'off' : last ? 'amber' : t >= never ? 'green' : 'off'}.webp`} alt="" />{l}</div>)}</div>
+          <div className="sig giant" style={{ rotate: `${t > never && t < never + 0.7 ? Math.sin((t - never) * 42) * 2.4 * (1 - (t - never) / 0.7) : 0}deg` }}><img src="/art/signal-off.webp" alt="" /><img src="/art/signal-red.webp" alt="" style={{ opacity: t >= stopAt - 1 ? 1 : 0 }} /></div>
+          {last && <div className="word-stamp" style={{ scale: String(2.1 - 1.1 * go(t, tell + 0.55, 0.22)), opacity: clamp((t - tell - 0.5) * 9) }}><Stamp call="Stove off" at={new Date(2026, 11, 25, 9, 27).getTime()} agreed={false} /></div>}
+        </div>
+      ); break
+    }
+    case 'finger': {
+      const chart = cue('n11').start - 0.35
+      if (t >= chart) { picture = <Chart t={t} a={chart} stock={[cue('n11').end - 1.9, 1.5]} />; break }
+      const z = 1 + (t - a) * 0.004
+      picture = <div className="split">{([['front', 'Hand trackers learn from hands like this.', 1.2], ['own', 'When you point, your phone sees this.', 5.0]] as const).map(([f, l, d]) => <figure key={f} style={{ clipPath: `inset(0 0 ${(1 - go(t, f === 'own' ? cue('n10').start + 4.3 : a, 0.6)) * 100}% 0)` }}><img src={`${A}/hand-${f}.jpg`} alt="" style={{ scale: String(z) }} /><div className="shade" /><figcaption style={shown(go(t, cue('n10').start + d, 0.4))}>{l}</figcaption></figure>)}</div>; break
+    }
+    case 'model': {
+      const chart = cue('n13').start - 0.3
+      if (t >= chart) { picture = <Chart t={t} a={-9} stock={[-9, 1]} ours={[cue('n13').end - 1.7, 1.7]} />; break }
+      const y = (t - a) * 34, tone = ['#b7c4b2', '#35604c', '#efece0', '#99aa95', '#1f3a2f', '#cdd7c8', '#7f9c89'], small = cue('n12').start + 8.9
+      picture = (
+        <div className="full ink">
+          <div className="wall" style={{ transform: `translateY(${-y}px)` }}>{Array.from({ length: 9 * 9 }, (_, i) => <div key={i} style={{ background: tone[(i * 5 + Math.floor(i / 9) * 3) % 7] }}><img src={`${A}/hands/${hands[(i * 7) % hands.length]!.file}`} alt="" /></div>)}</div>
+          <div className="shade strong" /><h1 className="big low"><span style={{ ...wipe(go(t, cue('n12').start + 1.9, 0.6)), display: t < small ? undefined : 'none' }}>47,000 pictures of a 3D hand</span>{t >= small && <span style={wipe(go(t, small, 0.6))}>3.6 MB, on your phone</span>}</h1>
+        </div>
+      ); break
+    }
+    case 'own': { // first what somebody types, then what the AI makes of it
+      const k = both((t - line.clips.filter((c) => c.name === 'own')[1]!.start + 0.15) / 1.0), s = 1.28 + 0.52 * k, x = 0.545 * k, y = 0.13 + 0.08 * k
+      picture = <div className="full" style={{ background: 'var(--bottle)' }}><img className="full" src={app()} alt="" style={{ transform: `scale(${s}) translate(${-x * 100}%, ${-y * 100}%)`, transformOrigin: '0 0' }} /></div>; break
+    }
+    case 'test': picture = <img className="full" src={app()} alt="" />; break
+    case 'later': {
+      const n = cue('n15'), ask = n.end - 2.75, yes = n.end - 1.75
+      picture = <><img className="full soft" src="/ride/clear-wide.webp" alt="" style={{ scale: String(1.05 + (t - a) * 0.002) }} /><div className="shade strong" /><h1 className="big low two"><span style={wipe(go(t, ask, 0.4))}>Stove off?</span><span style={wipe(go(t, yes, 0.5))}>Yes, 9:27.</span></h1>{phone()}</>; break
+    }
+    default: {
+      const n = cue('n16'), yosh = cue('u7').start, card = a + 7.9, k = go(t, card, 0.5), swing = Math.exp(-(t - card) * 1.5) * Math.sin((t - card) * 5.2) * 3.2
+      picture = (
+        <>
+          {reel('out')}<div className="shade" style={shown(go(t, n.start, 0.5) * (1 - go(t, yosh + 1.2, 0.5)))} />
+          {t < yosh && <h1 className="big low" style={wipe(go(t, n.start + 0.6, 0.6))}>Did you turn off the stove?</h1>}{t >= yosh && t < yosh + 1.7 && <h1 className="big low yosh" style={shown(1 - go(t, yosh + 1.25, 0.45))}>Yosh!</h1>}
+          <div className="full day" style={shown(both((t - a - 7.3) / 0.7))} />
+          {t >= card && <div className="end-sign" style={{ translate: `0 ${(1 - k) * -560}px`, rotate: `${swing}deg` }}><i /><i /><div className="end-board"><b>Yosh</b><span lang="ja">ヨシ！</span><em /><small>Point at it, say it out loud, and an AI checks the spot.</small></div><span className="sig"><img src="/art/signal-off.webp" alt="" /><img src="/art/signal-green.webp" alt="" /></span></div>}
+          <p className="credits" style={shown(go(t, card + 0.9, 0.6))}>Made for SLAY HACKS 2026. Everything you saw the app do was recorded from the real app.<br />Hallway, train, glove and hands modelled in Blender. Photos in the recordings: Dquai, Hannes Grobe, Dietmar Rabich and Ka23 13 (CC BY-SA 4.0), Stilfehler (CC0), from Wikimedia Commons.<br />The voices are computer-made (Kokoro).</p>
+        </>
+      )
+    }
+  }
+  return <div className="film">{picture}<Caption t={t} cues={line.cues} /></div>
 }
 
-interface SceneProps extends Omit<Props, 't'> { t: number; a: number; cue: (id: string) => Cue }
+/** These are on the screen already, in large letters. */
+const BIG = new Set(['Did I turn off the stove?', 'Did you turn off the stove?', 'Stove off?', 'Yes, at nine twenty-seven.'])
 
-function Caption({ t, cues, hide, light }: { t: number; cues: Cue[]; hide: boolean; light: boolean }) {
-  const c = cues.find((x) => !x.own && t >= x.start - 0.05 && t < x.end + 0.25)
-  if (!c || hide) return null
+/** What the narrator is saying, one sentence at a time. */
+function Caption({ t, cues }: { t: number; cues: Cue[] }) {
+  const c = cues.find((x) => !x.own && t >= x.start - 0.05 && t < x.end + 0.2)
+  if (!c) return null
   const parts = c.text.match(/[^.?!]+[.?!]+/g)?.map((s) => s.trim()) ?? [c.text], total = c.text.length
   let at = c.start
-  for (const p of parts) { const len = ((c.end - c.start) * (p.length + 1)) / total; if (t < at + len || p === parts.at(-1)) return <p className="caption" style={light ? { background: '#fff', color: 'var(--ink)' } : undefined}>{p}</p>; at += len }
+  for (const p of parts) { const len = ((c.end - c.start) * (p.length + 1)) / total; if (t < at + len || p === parts.at(-1)) return BIG.has(p) ? null : <p className="caption">{p}</p>; at += len }
   return null
 }
 
-function Phone({ t, line, shots, x, y = 40, h = 860, turn = 0 }: { t: number; line: Timeline; shots: Record<string, Recording>; x: number; y?: number; h?: number; turn?: number }) {
-  const clip = line.clips.filter((c) => c.start <= t + 0.001).at(-1) ?? line.clips[0]!, shot = shots[clip.name]!, at = clip.from + Math.min(t, clip.end) - clip.start
-  let i = 0
-  while (i + 1 < shot.times.length && shot.times[i + 1]! <= at) i++
-  return <div className="phone" style={{ left: x, top: y, height: h, width: ((h - 30) * 390) / 844 + 30, transform: `rotate(${turn}deg)` }}><img src={`/film/assets/shots/${clip.name}/${i}.jpg`} alt="" /></div>
-}
-
-function Hook({ t, a, cue }: SceneProps) {
-  const stop = cue('n2').end - 0.9, day = t < stop ? Math.floor((t - a) * 2.6) % 9 : 9, found = go(t, stop + 0.25, 0.4)
+function Chart({ t, a, stock, ours }: { t: number; a: number; stock: [number, number]; ours?: [number, number] }) {
+  const rows = [['Google’s hand tracker', stock, R.point.stock], ['Our own model', ours, R.point.ours]] as const
   return (
-    <div className="set" style={{ background: 'var(--concrete)' }}>
-      <div style={{ position: 'absolute', left: 130, top: 60, width: 780, height: 866, borderRadius: 44, overflow: 'hidden' }}>
-        <Hall day={day} morning={t < stop ? SAFE : { ...SAFE, stove: 'unsafe' }} />
-        {found > 0 && <span style={{ position: 'absolute', left: '13%', top: '51%', width: 210, height: 210, marginLeft: -105, marginTop: -105, border: '16px solid var(--stop)', borderRadius: '50%', opacity: found, transform: `scale(${2.2 - 1.2 * found})` }} />}
-      </div>
-      <div style={{ position: 'absolute', left: 1010, top: 0, height: 940, width: 800, display: 'grid', alignContent: 'center', gap: 40 }}>
-        <h1 style={rise(go(t, cue('n1').start + 2.5))}>Did I turn off the stove?</h1>
-        <h2 style={{ ...rise(go(t, cue('n2').start)), color: 'var(--ink-soft)' }}>You probably did.</h2>
-      </div>
-    </div>
-  )
-}
-
-function Trains({ t, a, cue }: SceneProps) {
-  const n = cue('n3'), green = t > n.start + 4.3, sixth = n.start + 7.6, up = go(t, sixth, 0.6), x = 2100 - ease((t - n.start - 4.9) / 2.8) * 3300
-  return (
-    <div className="set" style={{ background: '#8fd0ee' }}>
-      <svg viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0 }}>
-        <g transform={`translate(${x} 440)`}>
-          {[0, 1, 2].map((i) => (
-            <g key={i} transform={`translate(${i * 700} 0)`}>
-              <path d={i === 0 ? 'M90 0H690V400H10V190Q20 20 90 0z' : 'M0 0H690V400H0z'} fill="#fff" />
-              <rect x={i === 0 ? 18 : 0} y="250" width={i === 0 ? 672 : 690} height="46" fill="var(--go)" />
-              {[0, 1, 2, 3].map((w) => <rect key={w} x={(i === 0 ? 70 : 40) + w * 156} y="70" width="112" height="112" rx="16" fill={i === 0 && w === 0 ? 'var(--platform)' : '#2f5d8c'} />)}
-            </g>
-          ))}
-        </g>
-        <path d="M1560 866V300" stroke="var(--ink)" strokeWidth="20" />
-        <rect x="1470" y="110" width="180" height="420" rx="60" fill="var(--ink)" stroke="#fff" strokeWidth="10" />
-        <circle cx="1560" cy="210" r="56" fill={green ? '#3a1a1d' : 'var(--stop)'} /><circle cx="1560" cy="430" r="56" fill={green ? '#25d07d' : '#0f3325'} />
-      </svg>
-      <div className="paving" style={{ background: 'var(--platform)', backgroundImage: 'radial-gradient(circle at center, var(--platform-dark) 0 19px, transparent 20px)', backgroundSize: '66px 66px' }} />
-      <div style={{ position: 'absolute', left: 260 - (1 - go(t, a, 0.6)) * 300, top: 200, width: 590 }}><Shingo pose={green ? 'call' : 'point'} /></div>
-      {green && <div className="bubble from-left" style={{ left: 860, top: 250, ...rise(go(t, n.start + 4.4, 0.3), 24) }}>Signal green!</div>}
-      <div style={{ position: 'absolute', inset: 0, background: 'var(--platform)', transform: `translateY(${(1 - up) * 1080}px)`, display: 'grid', alignContent: 'center', justifyItems: 'center', gap: 60, paddingBottom: 140 }}>
-        <div style={{ display: 'flex', gap: 44 }}>{[0, 1, 2, 3, 4, 5].map((i) => { const k = i === 0 ? 0 : go(t, sixth + 0.7 + i * 0.13, 0.35); return <span key={i} style={{ width: 200, height: 200, borderRadius: '50%', background: 'var(--stop)', border: '14px solid var(--ink)', transform: `scale(${1 - k * 0.82})`, opacity: 1 - k * 0.65 }} /> })}</div>
-        <h2 style={{ textAlign: 'center', maxWidth: 1400 }}>Mistakes fall to about one-sixth</h2>
-        <p style={{ fontSize: 34 }}>Railway Technical Research Institute, Japan (Nippon.com)</p>
-      </div>
-    </div>
-  )
-}
-
-function Title({ t, a, cue }: SceneProps) {
-  return (
-    <div className="set" style={{ background: 'var(--platform)' }}>
-      <div className="paving" style={{ height: 150 }} />
-      <div style={{ position: 'absolute', left: 190, top: 110, width: 760, height: 760, ...thunk(t, a + 0.15) }}>
-        <div style={{ width: '100%', height: '100%', borderRadius: '50%', border: '34px solid var(--go-deep)', background: '#fff', color: 'var(--go-deep)', display: 'grid', placeItems: 'center', fontWeight: 900, fontSize: 236 }}>Yosh!</div>
-      </div>
-      <div style={{ position: 'absolute', left: 1060, top: 175, width: 660, ...rise(go(t, cue('n4').start - 0.2)) }}><Shingo pose="salute" /></div>
-    </div>
-  )
-}
-
-const Light = ({ on, label, children }: { on: boolean; label: string; children: ReactNode }) => <div className="row" style={{ color: on ? 'var(--ink)' : '#8a97ab' }}><span className={`light${on ? ' on' : ''}`}>{children}</span>{label}</div>
-
-/** What the person says out loud, shown beside the phone at the moment they say it. */
-function Called({ t, line, x, y }: { t: number; line: Timeline; x: number; y: number }) {
-  const c = line.cues.find((q) => q.own && t >= q.start && t < q.end + 0.5)
-  return c ? <div className="bubble" style={{ left: x, top: y, translate: '-100% 0', ...rise(go(t, c.start, 0.22), 18) }}>{c.text}</div> : null
-}
-
-function Run({ t, line, shots, cue }: SceneProps) {
-  const home = shots.home!.marks, clip = line.clips.filter((c) => c.name === 'home' && c.start <= t).at(-1), at = clip ? clip.from + t - clip.start : 0
-  const n = cue('n5'), intro = t < line.clips.filter((c) => c.name === 'home')[1]!.start, named = (share: number) => t >= n.start + (n.end - n.start) * share
-  const stop = [4, 3, 2, 1].find((i) => at >= home[`ring${i}`]! - 0.2) ?? 1, over = at >= home.ticket!
-  return (
-    <div className="set" style={{ background: 'var(--concrete)' }}>
-      <div className="left"><div style={{ display: 'grid', gap: 46 }}>
-        <Light on={intro ? named(0) : over || at >= home[`ring${stop}`]!} label="Point"><PointIcon /></Light>
-        <Light on={intro ? named(0.3) : over || at >= home[`look${stop}`]! - 0.6} label="Say"><SayIcon /></Light>
-        <Light on={intro ? named(0.52) : over || at >= home[`stamp${stop}`]!} label="See"><SeeIcon /></Light>
-      </div></div>
-      <Phone t={t} line={line} shots={shots} x={1230} />
-      <Called t={t} line={line} x={1200} y={120} />
-    </div>
-  )
-}
-
-function Wrong({ t, a, line, shots }: SceneProps) {
-  const clip = line.clips.filter((c) => (c.name === 'flames' || c.name === 'slip') && c.start <= t).at(-1), at = clip ? clip.from + t - clip.start : 0
-  const slip = clip?.name === 'slip', red = clip ? go(t, clip.start + shots[clip.name]!.marks.stop! - clip.from, 0.2) : 0
-  return (
-    <div className="set" style={{ background: red > 0.5 ? 'var(--stop)' : 'var(--concrete)', color: red > 0.5 ? '#fff' : 'var(--ink)' }}>
-      <div className="left">
-        {red > 0.5 ? <><h1 style={{ fontSize: 190, ...rise(red) }}>Stop!</h1><h2 style={rise(red)}>{slip ? 'You said “on”.' : 'I see blue flames.'}</h2></>
-          : <h1 style={rise(go(t, a + 0.2))}>{slip ? 'Say the wrong thing…' : 'What if you’re wrong?'}</h1>}
-      </div>
-      {clip && at >= 0 && <Phone t={t} line={line} shots={shots} x={1230} />}
-      <Called t={t} line={line} x={1200} y={120} />
-    </div>
-  )
-}
-
-function Rule({ t, cue }: SceneProps) {
-  const n = cue('n9'), len = n.end - n.start
-  return (
-    <div className="set" style={{ background: 'var(--ink)', color: '#fff' }}>
-      <div style={{ position: 'absolute', left: 130, top: 0, height: 940, width: 1120, display: 'grid', alignContent: 'center', gap: 46 }}>
-        <h1 style={{ maxWidth: 1120, ...rise(go(t, n.start + len * 0.16)) }}>The AI can stop you.</h1>
-        <h1 style={{ maxWidth: 1120, color: 'var(--platform)', ...rise(go(t, n.start + len * 0.34)) }}>It can never approve anything by itself.</h1>
-      </div>
-      <span style={{ position: 'absolute', left: 1270, top: 110, width: 580, height: 580, borderRadius: '50%', background: 'var(--platform)' }} />
-      <div style={{ position: 'absolute', left: 1340, top: 150, width: 440 }}><Shingo pose={t < n.start + len * 0.3 ? 'stop' : 'look'} /></div>
-      <div style={{ position: 'absolute', left: 1290, top: 440, fontSize: 40, ...thunk(t, n.start + len * 0.72) }}><Seal name="Lights" agreed={false} time="9:27 AM" /></div>
-    </div>
-  )
-}
-
-function Dots({ t, from, lit, total, colour, label }: { t: number; from: number; lit: number; total: number; colour: string; label: string }) {
-  const on = Math.round(lit * clamp((t - from) / 1.3))
-  return (
-    <div style={{ position: 'absolute', left: 210, top: 90, display: 'grid', gap: 40 }}>
-      <h2 style={{ maxWidth: 1500 }}>{label}: <span style={{ fontVariantNumeric: 'tabular-nums' }}>{on}</span> of {total}</h2>
-      <div className="dots" style={{ gridTemplateColumns: `repeat(${total > 200 ? 30 : 27}, 1fr)` }}>{Array.from({ length: total }, (_, i) => <span key={i} style={i < on ? { background: colour } : undefined} />)}</div>
-      <p style={{ fontSize: 32, maxWidth: 'none' }}>Fingertips placed correctly in real first-person photos that our model never trained on</p>
-    </div>
-  )
-}
-
-function Finger({ t, a, cue, scores }: SceneProps) {
-  const n = cue('n10'), board = cue('n11').start - 0.2, second = n.start + (n.end - n.start) * 0.44, out = go(t, board - 0.1, 0.4)
-  if (t >= board) return <div className="set" style={{ background: 'var(--concrete)' }}><Dots t={t} from={board + 1.4} lit={scores.stock} total={scores.photos} colour="var(--stop)" label="Google’s hand tracker" /></div>
-  return (
-    <div className="set" style={{ background: 'var(--concrete)' }}>
-      <div className="card" style={{ left: 160, top: 60, ...rise(go(t, a + 0.3)), opacity: go(t, a + 0.3) * (1 - out) }}><img src="/film/assets/hands/front.png" alt="" /></div>
-      <div className="card" style={{ left: 1000, top: 60, ...rise(go(t, second)), opacity: go(t, second) * (1 - out) }}><img src="/film/assets/hands/own.png" alt="" /></div>
-      <h2 style={{ position: 'absolute', left: 160, top: 790, fontSize: 52, opacity: go(t, a + 0.4) }}>What trackers expect</h2>
-      <h2 style={{ position: 'absolute', left: 1000, top: 790, fontSize: 52, opacity: go(t, second + 0.1) }}>What your phone sees</h2>
-    </div>
-  )
-}
-
-const PAINTS = ['#ffc91f', '#8fd0ee', '#e6ecf1', '#7fdcae', '#ffffff', '#f4a08f']
-function Train({ t, cue, hands, scores }: SceneProps) {
-  const n = cue('n12'), board = cue('n13').start - 0.2
-  if (t >= board) return <div className="set" style={{ background: 'var(--concrete)' }}><Dots t={t} from={board + 1.2} lit={scores.ours} total={scores.photos} colour="var(--go)" label="Our own model" /></div>
-  const cols = 8, rows = 4, w = 222, h = 222
-  return (
-    <div className="set" style={{ background: 'var(--ink)' }}>
-      {Array.from({ length: cols * rows }, (_, i) => {
-        const turn = Math.floor((t - n.start) * 2.4 + ((i * 7) % 10) / 10), k = go(t, n.start - 0.3 + (i % cols) * 0.05 + Math.floor(i / cols) * 0.07, 0.4), hand = hands[(i * 13 + Math.max(0, turn) * 31) % hands.length]!
-        return <div key={i} className="tile" style={{ left: 38 + (i % cols) * (w + 10), top: 14 + Math.floor(i / cols) * (h + 10), width: w, height: h, background: PAINTS[(i * 5 + Math.max(0, turn)) % PAINTS.length], opacity: k, transform: `scale(${0.7 + 0.3 * k})` }}><img src={`/film/assets/hands/${hand.file}`} alt="" /></div>
-      })}
-    </div>
-  )
-}
-
-function Own({ t, a, line, shots, cue }: SceneProps) {
-  const n = cue('n14'), chips = ['Closing the chemistry lab', 'Did I lock the car?', 'घर से निकलना', 'Scuba gear before a dive', '寝る前の確認']
-  return (
-    <div className="set" style={{ background: 'var(--platform)' }}>
-      <div className="left" style={{ gap: 26 }}>
-        <h1 style={{ marginBottom: 14, ...rise(go(t, a + 0.1)) }}>Any worry, any language</h1>
-        {chips.map((c, i) => <span key={c} className="chip" style={{ fontFamily: i === 2 || i === 4 ? '"Nirmala UI", "Yu Gothic UI", "Meiryo", sans-serif' : undefined, ...rise(go(t, n.start + 0.9 + i * 0.35, 0.4), 24) }}>{c}</span>)}
-      </div>
-      <Phone t={t} line={line} shots={shots} x={1230} />
-    </div>
-  )
-}
-
-function Later({ t, a, line, shots, cue }: SceneProps) {
-  const n = cue('n15'), answer = n.end - 1.9
-  return (
-    <div className="set" style={{ background: 'var(--concrete)' }}>
-      <div className="left" style={{ gap: 44 }}>
-        <h1 style={rise(go(t, a + 0.3))}>Did I turn off the stove?</h1>
-        <h1 style={{ color: 'var(--go-deep)', ...rise(go(t, answer, 0.35)) }}>Yes, at {CLOCK}.</h1>
-      </div>
-      <Phone t={t} line={line} shots={shots} x={1230} />
-    </div>
-  )
-}
-/** The time shown in the recording. Change it together with line n15. */
-export const CLOCK = '9:27 AM'
-
-function End({ t, cue }: SceneProps) {
-  const n = cue('n16'), word = (n.end - n.start) / 3
-  return (
-    <div className="set" style={{ background: 'var(--platform)' }}>
-      <div className="paving" style={{ height: 190 }} />
-      <div style={{ position: 'absolute', left: 130, top: 0, height: 880, display: 'grid', alignContent: 'center' }}>
-        {['Point at it.', 'Say it.', 'Stop worrying.'].map((s, i) => <h1 key={s} style={{ fontSize: 138, maxWidth: 'none', ...rise(go(t, n.start + i * word * 0.92, 0.35)) }}>{s}</h1>)}
-      </div>
-      <div style={{ position: 'absolute', left: 1220, top: 196, width: 600 }}><Shingo pose={t > cue('u7').start ? 'salute' : 'point'} /></div>
-      <p className="credits" style={{ opacity: go(t, cue('u7').end, 0.4), background: 'var(--platform)', padding: '10px 16px', borderRadius: 12, left: 114, right: 'auto', width: 1692 }}>Built for SLAY HACKS 2026. The arm in the recordings is a 3D model, and the narrator is an AI voice (Kokoro); the app, its models and its answers are real. Photos: Dquai, Hannes Grobe, Dietmar Rabich, Ka23 13 (CC BY-SA 4.0) and Stilfehler (CC0), Wikimedia Commons. 3D hand: WebXR Input Profiles (MIT).</p>
+    <div className="full chart">
+      <h1 style={wipe(go(t, a, 0.6))}>Finding the fingertip in {R.point.photos} real photos</h1>
+      {rows.map(([name, when, hit]) => { const n = when ? Math.round(hit * both((t - when[0]) / when[1])) : 0; return <div key={name} style={shown(go(t, a + 0.3, 0.5))}><p><b>{name}</b><b>{n > 0 ? `${n} of ${R.point.photos}` : ''}</b></p><div>{Array.from({ length: R.point.photos }, (_, i) => <i key={i} className={i < n ? 'hit' : ''} />)}</div></div> })}
     </div>
   )
 }

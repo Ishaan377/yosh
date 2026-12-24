@@ -7,6 +7,7 @@ import { Home } from './Home.tsx'
 import { How } from './How.tsx'
 import { MorningTest } from './MorningTest.tsx'
 import { RunView } from './RunView.tsx'
+import { Safety } from './Safety.tsx'
 
 const here = () => window.location.hash.replace(/^#\/?/, '')
 const TITLES: Record<string, string> = { run: 'Leaving home', practice: 'Point at anything', own: 'Your line', sample: 'A sample run', test: 'Fourteen mornings', done: 'All clear', how: 'How it works' }
@@ -16,12 +17,15 @@ export function App() {
   useEffect(() => { const f = () => { setPlace(here()); window.scrollTo(0, 0) }; window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f) }, [])
   useEffect(() => { document.title = TITLES[place] ? `Yosh: ${TITLES[place]}` : 'Yosh: did you turn off the stove?' }, [place])
   const finish = (run: Run) => { setLast({ run, sample: place === 'sample' }); window.location.hash = '/done' }
-  const own = place === 'own' ? loadOwnLine() : null
-  if (place === 'test') return <MorningTest />
-  if (place === 'how') return <How />
-  if (place === 'practice') return <RunView key="practice" line={null} onDone={finish} />
-  if (place === 'run' || place === 'sample') return <RunView key={place} line={HOME_LINE} sample={place === 'sample'} onDone={finish} />
-  if (own) return <RunView key="own" line={own} onDone={finish} />
-  if (place === 'done' && last) return <Done {...last} />
-  return <Home />
+  const page = () => {
+    const own = place === 'own' ? loadOwnLine() : null
+    if (place === 'test') return <MorningTest />
+    if (place === 'how') return <How />
+    if (place === 'practice') return <RunView line={null} onDone={finish} />
+    if (place === 'run' || place === 'sample') return <RunView line={HOME_LINE} sample={place === 'sample'} onDone={finish} />
+    if (own) return <RunView line={own} onDone={finish} />
+    if (place === 'done' && last) return <Done {...last} />
+    return <Home />
+  }
+  return <Safety key={place}>{page()}</Safety>
 }

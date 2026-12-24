@@ -58,7 +58,7 @@ export function RunView({ line, sample = false, onDone }: Props) {
           <>
             <p>No camera needed. This is the real app, working live on a recording. Something is wrong at the first stop, so see if Yosh notices.</p>
             <ul className="facts"><li>The arm is a 3D model, the photos are real, and the voice is a computer’s. Everything else happens now.</li><li>Turn your sound on. The first time, it loads about 40 MB.</li></ul>
-            <button className="btn" onClick={() => { loadPointer(); setPlaying(true) }}>Start the sample</button>
+            <div className="gate-go"><button className="btn" onClick={() => { loadPointer(); setPlaying(true) }}>Start the sample</button></div>
           </>
         ) : (
           <>
@@ -69,8 +69,10 @@ export function RunView({ line, sample = false, onDone }: Props) {
               <li>The first time, it loads about 40 MB.</li>
             </ul>
             {problem && <p className="wrong" role="alert">{problem}</p>}
-            <button className="btn" disabled={opening} onClick={() => void open(true)}>{opening ? 'Starting…' : 'Turn on camera and microphone'}</button>
-            <button className="link" disabled={opening} onClick={() => void open(false)}>Use the camera only, and tap instead of talking</button>
+            <div className="gate-go">
+              <button className="btn" disabled={opening} onClick={() => void open(true)}>{opening ? 'Starting…' : 'Turn on camera and microphone'}</button>
+              <button className="link" disabled={opening} onClick={() => void open(false)}>Use the camera only, and tap instead of talking</button>
+            </div>
           </>
         )}
       </div>
@@ -158,13 +160,14 @@ function Live({ stream, line, quiet, onDone }: { stream: MediaStream | null; lin
   const said = state.calledAt !== undefined || state.phase === 'looking' || state.phase === 'stamped'
   const pointed = state.phase !== 'ready' ? state.reason !== 'said' || pointing : pointing
   const thing = station.name.toLowerCase()
+  const canTap = quiet || status.state === 'failed'
   const message =
     state.phase === 'looking' ? 'Looking where you pointed…'
     : state.phase === 'stamped' ? (state.agreed ? (line ? 'Yosh! It looks right to me too.' : `Yosh! That’s your ${thing}.`) : state.overruled || station.camera === 'no' ? 'Yosh! Stamped on your word.' : 'Stamped on your word. I couldn’t tell from here.')
-    : pointed && !said ? (line ? `Now say “${station.call}!”` : 'Now say what it is.')
+    : pointed && !said ? (canTap ? 'Good. Now the call.' : line ? `Now say “${station.call}!”` : 'Now say what it is.')
     : said ? 'I heard you. Now point at it.'
     : line ? `Point at the ${thing}.` : 'Point at something.'
-  const canTap = quiet || status.state === 'failed', stopped = state.phase === 'stopped', stamped = state.phase === 'stamped'
+  const stopped = state.phase === 'stopped', stamped = state.phase === 'stamped'
 
   return (
     <main className={`run is-${state.phase}${stream ? '' : ' clip'}`} data-stop={index + 1}>
