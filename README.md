@@ -20,6 +20,7 @@ Built for SLAY HACKS 2026.
 
 | | |
 |---|---|
+| **A sample run** | No camera needed: watch the real app work live on a recording. It meets a burning stove first |
 | **Leaving home** | Stove, tap, lights, door: four stops in about twenty seconds |
 | **Your own line** | Type a worry in any language ("closing the chemistry lab") and the AI writes the stops, each with its dangerous opposite. It also says which ones a photo can't show |
 | **Did I really?** | Each stamp with its time and photo. It stays in your browser and deletes itself after a day |
@@ -46,7 +47,7 @@ The check itself is a small state machine with no AI in it ([`src/core/check.ts`
 
 We began with Google's MediaPipe hand tracker. It's very good at hands that face the camera. When you point, though, the camera sees your hand from behind, and in real first-person photos the tracker rarely found it. So we trained our own:
 
-- **Pictures:** 14,000 renders of a rigged 3D hand with random skin tone, nails, sleeve, light, lens and angle, pasted over everyday photos, plus real photos of people making gestures at the camera. A third of the hands are *not* pointing (fist, open palm, two fingers, thumbs up…), so the model learns the difference.
+- **Pictures:** 47,000 renders of a rigged 3D hand with random skin tone, nails, sleeve, light, lens and angle, pasted over everyday photos, plus real photos of people making gestures at the camera. Many of the hands are *not* pointing (fist, open palm, two fingers, thumbs up…), so the model learns the difference.
 - **Model:** a MobileNetV3 with a light decoder. It draws two heat maps, one for the fingertip and one for its knuckle. If nobody points, both stay dark.
 - **Test:** real first-person photos that were never used for training.
 
@@ -59,8 +60,21 @@ Short calls like "stove off" are hard to transcribe, and mixing up *on* and *off
 ## How we tested it
 
 <!-- results -->
+| Test | Result |
+|---|---|
+| **See:** unsafe photos (flame, running tap, open door) that it called safe | **1 of 28** (an open doorway with a closed door behind it) |
+| **See:** safe photos that it confirmed | 30 of 32 |
+| **Say:** opposite calls ("stove on") that got through, 28 voices | **0 of 224** |
+| **Say:** correct calls it understood in a quiet room | 112 of 112 |
+| **Say:** correct calls it understood through loud hiss | 105 of 112 |
+| **Say:** everyday chatter it mistook for a call | 0 of 144 |
+| **Point:** fingertip placed correctly in real first-person photos | **126 of 193** (MediaPipe on its most lenient setting: 46) |
+| **Point:** everyday photos with nobody pointing where it saw a finger | 23 of 400 |
+| **Point:** unseen 3D hands found, by skin tone (light, medium, dark) | 98%, 98%, 96% |
 
-The small print matters: the calls were spoken by three computer voices, not by people, and these are small tests. Expect real rooms and accents to do worse.
+The pointing model is 3.6 MB and takes about 20 ms per picture in a browser on a laptop. The photo check answers in about one second.
+
+The small print matters: the calls were spoken by computer voices, not by people, and these are small tests. Expect real rooms and other accents to do worse. The photo test also caught a mistake of ours: a tap we had labelled "off" was running.
 
 ## Run it
 

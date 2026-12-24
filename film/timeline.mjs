@@ -15,10 +15,9 @@ scene('hook', () => { say('n1', 0.5); say('n2', 0.5) }, 0.2, 0.7)
 scene('trains', () => say('n3'), 0.4, 0.8)
 scene('title', () => { cue('stamp', t + 0.25); say('n4', 0.7) })
 scene('run', () => {
-  const talk = t; say('n5', 0.1)
-  // The first stop plays in real time, with the call landing after the narrator has finished.
-  const lead = len.u1 + 0.75 + 0.3, from = home.look1 - lead - Math.max(0, t - talk - 1.2), at = talk + 1.2 - 0.3; play('home', from, home.stamp1 + 1.7, at); call('u1', home.look1, from, at); cue('point', at + home.ring1 - from > at ? at + home.ring1 - from : at + 0.5); cue('stamp', at + home.stamp1 - from)
-  t = at + home.stamp1 + 1.7 - from
+  // The phone waits, camera on, while the narrator explains. Then the first stop plays in real time.
+  const from = Math.max(home.ring1 + 0.2, home.look1 - len.u1 - 1.3); play('home', from, from + 0.01); say('n5', 0.2); t += 0.15
+  play('home', from, home.stamp1 + 1.7); call('u1', home.look1, from, t); cue('point', t + 0.05); cue('stamp', t + home.stamp1 - from); t += home.stamp1 + 1.7 - from
   for (const [i, u] of [[2, 'u2'], [3, 'u3'], [4, 'u4']]) { const f = home[`look${i}`] - 0.75 - len[u] - 0.35, to = home[`stamp${i}`] + 1.15; play('home', f, to); call(u, home[`look${i}`], f, t); cue('stamp', t + home[`stamp${i}`] - f); if (i === 2) { const s = t; t -= 0.35; say('n6'); t = s } t += to - f }
   play('home', home.ticket, home.ticket + 1.6); cue('depart', t); t += 1.6
 }, 0.2, 0.2)

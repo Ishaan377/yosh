@@ -10,8 +10,8 @@ ROOT = os.environ.get("YOSH_DATA", "data")
 
 def cover(im, w, h, rnd, zoom=1.0):
     """A random crop of the picture that fills w by h."""
-    k = max(w / im.width, h / im.height) * zoom; cw, ch = w / k, h / k; x, y = rnd.uniform(0, im.width - cw), rnd.uniform(0, im.height - ch)
-    return im.resize((w, h), Image.BILINEAR, (x, y, x + cw, y + ch))
+    k = max(w / im.width, h / im.height) * zoom; cw, ch = w / k, h / k; x, y = max(0, rnd.uniform(0, im.width - cw)), max(0, rnd.uniform(0, im.height - ch))
+    return im.resize((w, h), Image.BILINEAR, (x, y, min(im.width, x + cw), min(im.height, y + ch)))
 
 
 def window(im, pts, w, h, rnd, tightest):

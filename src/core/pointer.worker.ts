@@ -12,7 +12,7 @@ let session: Promise<ort.InferenceSession> | undefined
 
 async function load(): Promise<ort.InferenceSession> {
   const s = await ort.InferenceSession.create('/models/pointer.onnx', { executionProviders: ['wasm'], graphOptimizationLevel: 'all' })
-  await s.run({ [s.inputNames[0]!]: new ort.Tensor('float32', new Float32Array(3 * 320 * 256), [1, 3, 256, 320]) }) // the first run is slow, so spend it here
+  await s.run({ [s.inputNames[0]!]: new ort.Tensor('float32', new Float32Array(3 * 384 * 288), [1, 3, 288, 384]) }) // the first run is slow, so spend it here
   return s
 }
 

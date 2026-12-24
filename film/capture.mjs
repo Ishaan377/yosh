@@ -16,7 +16,7 @@ async function record(name, video, steps) {
   try { await steps(p, go, mark) } catch (e) { console.log(name, 'stopped early:', e.message.split('\n')[0]) }
   await cdp.send('Page.stopScreencast').catch(() => {}); await ctx.close(); rmSync(prof, { recursive: true, force: true }); writeFileSync(`${dir}/times.json`, JSON.stringify({ times, marks })); console.log(name, times.length, 'pictures', JSON.stringify(marks))
 }
-const open = async (p, path) => { await p.goto(URL_ + path); await p.getByRole('button', { name: 'Turn on camera and microphone' }).click(); await p.locator('.live').waitFor() }
+const open = async (p, path) => { await p.goto(URL_ + path); await p.getByRole('button', { name: 'Turn on camera and microphone' }).click(); await p.locator('.live').waitFor(); await p.mouse.move(200, 330) }
 const ended = (p, n) => p.waitForFunction(([s, n]) => document.querySelector(s) && (!n || document.querySelector('.sign-count')?.textContent.startsWith(String(n))), [END, n], { timeout: 50_000 })
 const CASES = {
   home: () => record('home', 'home', async (p, go, mark) => {

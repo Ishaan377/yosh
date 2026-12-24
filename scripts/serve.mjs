@@ -11,7 +11,7 @@ createServer(async (req, res) => {
   if (API[path]) {
     if (req.method !== 'POST') { res.statusCode = 405; return res.end() }
     const chunks = []; for await (const c of req) chunks.push(c)
-    const { POST } = await import(API[path]), out = await POST(new Request('http://localhost' + path, { method: 'POST', body: Buffer.concat(chunks) }))
+    const { POST } = await import(API[path]), out = await POST(new Request(`http://${req.headers.host}${path}`, { method: 'POST', headers: { host: req.headers.host, ...(req.headers.origin ? { origin: req.headers.origin } : {}) }, body: Buffer.concat(chunks) }))
     res.statusCode = out.status; out.headers.forEach((v, k) => res.setHeader(k, v)); return res.end(await out.text())
   }
   const file = join('dist', normalize(path === '/' ? '/index.html' : path))

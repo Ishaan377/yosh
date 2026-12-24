@@ -11,3 +11,10 @@ export function overLimit(now: number): boolean {
 
 export const reply = (status: number, body: object) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } })
+
+/** Browsers say which site a request comes from. Other sites may not spend our allowance. */
+export function fromThisSite(request: Request): boolean {
+  const origin = request.headers.get('origin')
+  if (!origin) return true
+  try { return new URL(origin).host === (request.headers.get('host') ?? new URL(request.url).host) } catch { return false }
+}

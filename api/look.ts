@@ -1,5 +1,5 @@
 import { ask } from './_adaption.ts'
-import { overLimit, reply } from './_limit.ts'
+import { fromThisSite, overLimit, reply } from './_limit.ts'
 import { parseRequest, parseVerdict, PROMPT } from './_look.ts'
 
 const SCHEMA = {
@@ -11,6 +11,7 @@ const SCHEMA = {
 export async function POST(request: Request): Promise<Response> {
   const key = process.env.ADAPTION_API_KEY
   if (!key) return reply(503, { error: 'not configured' })
+  if (!fromThisSite(request)) return reply(403, { error: 'not from here' })
   const look = parseRequest(await request.json().catch(() => null))
   if (!look) return reply(400, { error: 'bad request' })
   if (overLimit(Date.now())) return reply(429, { error: 'busy' })

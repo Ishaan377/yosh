@@ -118,15 +118,16 @@ function Called({ t, line, x, y }: { t: number; line: Timeline; x: number; y: nu
   return c ? <div className="bubble" style={{ left: x, top: y, translate: '-100% 0', ...rise(go(t, c.start, 0.22), 18) }}>{c.text}</div> : null
 }
 
-function Run({ t, line, shots }: SceneProps) {
+function Run({ t, line, shots, cue }: SceneProps) {
   const home = shots.home!.marks, clip = line.clips.filter((c) => c.name === 'home' && c.start <= t).at(-1), at = clip ? clip.from + t - clip.start : 0
+  const n = cue('n5'), intro = t < line.clips.filter((c) => c.name === 'home')[1]!.start, named = (share: number) => t >= n.start + (n.end - n.start) * share
   const stop = [4, 3, 2, 1].find((i) => at >= home[`ring${i}`]! - 0.2) ?? 1, over = at >= home.ticket!
   return (
     <div className="set" style={{ background: 'var(--concrete)' }}>
       <div className="left"><div style={{ display: 'grid', gap: 46 }}>
-        <Light on={over || at >= home[`ring${stop}`]!} label="Point"><PointIcon /></Light>
-        <Light on={over || at >= home[`look${stop}`]! - 0.6} label="Say"><SayIcon /></Light>
-        <Light on={over || (at >= home[`stamp${stop}`]! && stop !== 3)} label="See"><SeeIcon /></Light>
+        <Light on={intro ? named(0) : over || at >= home[`ring${stop}`]!} label="Point"><PointIcon /></Light>
+        <Light on={intro ? named(0.3) : over || at >= home[`look${stop}`]! - 0.6} label="Say"><SayIcon /></Light>
+        <Light on={intro ? named(0.52) : over || at >= home[`stamp${stop}`]!} label="See"><SeeIcon /></Light>
       </div></div>
       <Phone t={t} line={line} shots={shots} x={1230} />
       <Called t={t} line={line} x={1200} y={120} />
@@ -159,7 +160,7 @@ function Rule({ t, cue }: SceneProps) {
       </div>
       <span style={{ position: 'absolute', left: 1270, top: 110, width: 580, height: 580, borderRadius: '50%', background: 'var(--platform)' }} />
       <div style={{ position: 'absolute', left: 1340, top: 150, width: 440 }}><Shingo pose={t < n.start + len * 0.3 ? 'stop' : 'look'} /></div>
-      <div style={{ position: 'absolute', left: 1290, top: 440, fontSize: 40, ...thunk(t, n.start + len * 0.72) }}><Seal name="Lights" agreed={false} time="8:19 AM" /></div>
+      <div style={{ position: 'absolute', left: 1290, top: 440, fontSize: 40, ...thunk(t, n.start + len * 0.72) }}><Seal name="Lights" agreed={false} time="9:27 AM" /></div>
     </div>
   )
 }
@@ -229,7 +230,7 @@ function Later({ t, a, line, shots, cue }: SceneProps) {
   )
 }
 /** The time shown in the recording. Change it together with line n15. */
-export const CLOCK = '8:19 AM'
+export const CLOCK = '9:27 AM'
 
 function End({ t, cue }: SceneProps) {
   const n = cue('n16'), word = (n.end - n.start) / 3

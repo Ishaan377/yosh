@@ -4,7 +4,7 @@ import glob, json, os, sys
 import numpy as np
 from PIL import Image
 
-WEIGHTS, SETS = sys.argv[1], sys.argv[2]; ROOT = os.environ.get("YOSH_DATA", "data"); LONG = int(os.environ.get("LONG", "320"))
+WEIGHTS, SETS = sys.argv[1], sys.argv[2]; ROOT = os.environ.get("YOSH_DATA", "data"); LONG = int(os.environ.get("LONG", "384"))
 
 
 def loader():

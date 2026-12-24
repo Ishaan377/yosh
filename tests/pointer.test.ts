@@ -26,8 +26,8 @@ describe('what the finger means', () => {
 })
 
 describe('the small picture the model looks at', () => {
-  test('keeps the shape of the camera, in steps of 32, 320 on the long side', () => {
-    expect(fitFrame(1280, 720)).toEqual({ width: 320, height: 192 }); expect(fitFrame(720, 960)).toEqual({ width: 256, height: 320 }); expect(fitFrame(640, 480)).toEqual({ width: 320, height: 256 })
+  test('keeps the shape of the camera, in steps of 32, 384 on the long side', () => {
+    expect(fitFrame(1280, 720)).toEqual({ width: 384, height: 224 }); expect(fitFrame(720, 960)).toEqual({ width: 288, height: 384 }); expect(fitFrame(640, 480)).toEqual({ width: 384, height: 288 })
   })
 })
 

@@ -18,7 +18,7 @@ export function How({ onBack }: { onBack: () => void }) {
 
       <h2>Why we trained our own model</h2>
       <p>We started with Google’s hand tracker. It’s good at hands that face the camera. But when you point, the camera sees your hand from behind, the way you do. In {R.point.photos} real photos taken from the pointer’s own eyes, it placed the fingertip correctly in {R.point.stock}, even on its most lenient setting. Ours does it in <strong>{R.point.ours}</strong>.</p>
-      <p>We had no such photos to learn from, so we made our own: 47,000 pictures of a 3D hand, with random skin tones, sleeves, light and angles, over everyday scenes. The real photos were only ever used for the test.</p>
+      <p>We had no such photos to learn from, so we made our own: 47,000 pictures of a 3D hand, with random skin tones, sleeves, light and angles, over everyday scenes. The real photos were only ever used for testing. That’s one picture at a time; your camera gives it ten tries a second.</p>
 
       <h2>How often is it wrong?</h2>
       <p>We tested every part on 24 December 2026, before anyone used it.</p>
@@ -37,7 +37,7 @@ export function How({ onBack }: { onBack: () => void }) {
         </table>
       </div>
       <p>The one it got wrong was an open doorway with a second, closed door behind it. That’s why the last word is yours. The test also caught a mistake of ours: a tap we had labelled “off” was running.</p>
-      <p>The calls were spoken by three computer voices, not by people, so expect real rooms and real accents to do worse. These are small tests.</p>
+      <p>The calls were spoken by {R.say.voices} computer voices, American and British, not by people. Expect real rooms and other accents to do worse.</p>
 
       <h2>What it can’t do</h2>
       <ul className="plain">

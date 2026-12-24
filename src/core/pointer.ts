@@ -2,7 +2,7 @@
 export interface Spot { x: number; y: number }
 export interface Pointing { score: number; tip: Spot; knuckle: Spot }
 
-const LONG_SIDE = 320, STEP = 32
+const LONG_SIDE = 384, STEP = 32
 const chance = (logit: number) => 1 / (1 + Math.exp(-logit))
 const clamp = (v: number) => Math.min(1, Math.max(0, v))
 

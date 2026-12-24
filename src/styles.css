@@ -23,7 +23,7 @@ button { font: inherit; font-weight: 800; color: inherit; background: none; bord
 .text { padding: .6rem 0; min-height: 44px; text-align: left; text-decoration: underline; text-decoration-thickness: .12em; text-underline-offset: .22em }
 .big:active, .second:active, .stop:active { transform: scale(.97) }
 .big:disabled { background: var(--ink-soft); cursor: progress }
-@media (hover: hover) { .big:hover:not(:disabled) { background: var(--go-deep) } .second:hover { background: #ffffff80 } .text:hover { color: var(--go-deep) } .ideas button:hover { background: var(--platform) } }
+@media (hover: hover) { .big:hover:not(:disabled) { background: var(--go-deep) } .second:hover { background: #ffffff80 } .text:hover { color: var(--go-deep) } .deck-stop .big:hover:not(:disabled) { background: var(--platform) } .deck-stop .text:hover { color: #fff } .ideas button:hover { background: var(--platform) } }
 .back { display: inline-flex; align-items: center; gap: .25rem; min-height: 48px; padding: .4rem .7rem .4rem .1rem; justify-self: start }
 .mute { position: absolute; top: max(.6rem, env(safe-area-inset-top)); right: .7rem; z-index: 5; width: 48px; height: 48px; display: grid; place-items: center }
 

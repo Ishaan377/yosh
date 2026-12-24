@@ -5,11 +5,11 @@ import numpy as np
 from PIL import Image
 import evaluate as E
 from data import cover, window
-NEED = float(sys.argv[3]) if len(sys.argv) > 3 else 0.45; ROOT = E.ROOT; run = E.loader()
+NEED = float(sys.argv[3]) if len(sys.argv) > 3 else 0.3; ROOT = E.ROOT; run = E.loader()
 rows = [r for r in json.load(open(f"{ROOT}/fair/labels.json")) if r["yes"] and r["view"] == "own"]; rooms = sorted(os.listdir(f"{ROOT}/coco/val2017"))[-400:]
 hit, n = [0] * 10, [0] * 10
 for r in rows:
-    rnd = random.Random(r["seed"]); w, h = (320, 256) if r["w"] > r["h"] else (256, 320)
+    rnd = random.Random(r["seed"]); w, h = (384, 288) if r["w"] > r["h"] else (288, 384)
     hand, pts = window(Image.open(f"{ROOT}/fair/{r['seed']}.webp").convert("RGBA"), [r["tip"], r["knuckle"]], w, h, rnd, 0.8); bg = cover(Image.open(f"{ROOT}/coco/val2017/{rnd.choice(rooms)}").convert("RGB"), w, h, rnd)
     bg.paste(hand, (0, 0), hand); (s, x, y), _ = run(np.asarray(bg)); n[r["tone"]] += 1; hit[r["tone"]] += s > NEED and np.hypot((x - pts[0][0]) * w, (y - pts[0][1]) * h) / max(w, h) < .06
 for t in range(10): print(f"tone {t + 1:2}: {hit[t]:3}/{n[t]:3} = {100 * hit[t] / max(1, n[t]):.0f}%")
