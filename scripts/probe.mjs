@@ -23,10 +23,16 @@ async function look(p, where) {
     while (w.nextNode()) { const n = w.currentNode, e = n.parentElement; if (!n.data.trim() || !e || e.closest('.sr, svg, script, style')) continue; if (!seen(e)) continue; const g = document.createRange(); g.selectNodeContents(n); const c = getComputedStyle(e)
       for (const r of g.getClientRects()) if (r.width > 2 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest(e.tagName) ) text.push({ t: n.data.trim().slice(0, 34), x: r.left, y: r.top, w: r.width, h: r.height, c: c.color, big: parseFloat(c.fontSize) >= 24 || (parseFloat(c.fontSize) >= 18.66 && +c.fontWeight >= 700) }) }
     const small = [...document.querySelectorAll('a, button, input')].flatMap((e) => { const r = seen(e); if (!r) return []; const inline = e.tagName === 'A' && getComputedStyle(e).display === 'inline'; return !inline && (r.width < 44 || r.height < 44) ? [`${e.tagName} "${(e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 24)}" ${Math.round(r.width)}x${Math.round(r.height)}`] : [] })
+    // Does a thumb reach it? Five points of every link, button and field have to belong to it, and not to something lying on top.
+    const covered = [...document.querySelectorAll('a, button, input, textarea')].flatMap((e) => {
+      const r = seen(e); if (!r || e.disabled || (e.tagName === 'A' && getComputedStyle(e).display === 'inline')) return []
+      const on = [[0.5, 0.5], [0.15, 0.25], [0.85, 0.25], [0.15, 0.75], [0.85, 0.75]].map(([a, b]) => [r.left + r.width * a, r.top + r.height * b]).filter(([x, y]) => x > 0 && y > 0 && x < innerWidth && y < innerHeight).map(([x, y]) => document.elementFromPoint(x, y)).filter((t) => t && !e.contains(t) && !t.contains(e) && !t.closest('label'))
+      return on.length ? [`${e.tagName} "${(e.textContent || e.id).trim().slice(0, 24)}" lies under ${on[0].tagName}.${String(on[0].className).slice(0, 20) || on[0].parentElement?.className}`] : []
+    })
     const noAlt = [...document.images].filter((i) => !i.hasAttribute('alt')).length, h1 = document.querySelectorAll('h1').length
-    return { text, small, noAlt, h1, wide: document.documentElement.scrollWidth, title: document.title }
+    return { text, small, covered, noAlt, h1, wide: document.documentElement.scrollWidth, title: document.title }
   })
-  const wide = info.wide - p.viewportSize().width; if (wide > 0) note(`sideways scroll ${wide}px`, where); if (info.noAlt) note(`${info.noAlt} images without alt`, where); if (info.h1 !== 1) note(`${info.h1} h1 headings`, where); info.small.forEach((s) => note('small target ' + s, where))
+  const wide = info.wide - p.viewportSize().width; if (wide > 0) note(`sideways scroll ${wide}px`, where); if (info.noAlt) note(`${info.noAlt} images without alt`, where); if (info.h1 !== 1) note(`${info.h1} h1 headings`, where); info.covered.forEach((s) => note(`covered: ${s}`, where)); info.small.forEach((s) => note('small target ' + s, where))
   const tag = await p.addStyleTag({ content: '*, *::before, *::after { color: transparent !important; text-decoration-color: transparent !important; -webkit-text-fill-color: transparent !important; transition: none !important }' })
   const png = PNG.sync.read(await p.screenshot()); await tag.evaluate((e) => e.remove()); const k = png.width / p.viewportSize().width
   for (const t of info.text) {

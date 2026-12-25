@@ -83,7 +83,7 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 2px
 .answers button { min-height: 44px; font: inherit; font-family: 'Barlow Semi Condensed', Barlow, sans-serif; font-weight: 600; font-size: clamp(1.9rem, 3.5vw, 3.1rem); line-height: 1.16; letter-spacing: -.01em; background: none; border: 0; padding: .12rem 0; color: inherit; cursor: pointer; text-align: left; text-decoration: underline; text-decoration-color: #13211b59; text-decoration-thickness: 2px; text-underline-offset: .18em }
 .answers button[aria-expanded=true] { text-decoration-color: var(--vermilion); text-decoration-thickness: 4px }
 .answers.many button { font-size: clamp(1.25rem, 2vw, 1.8rem) }
-.stop-words { position: absolute; z-index: 2; left: var(--edge); bottom: clamp(5.6rem, 13svh, 8rem); width: min(38rem, 88vw); color: var(--enamel); display: grid; gap: .7rem }
+.stop-words { position: absolute; z-index: 2; pointer-events: none; left: var(--edge); bottom: clamp(5.6rem, 13svh, 8rem); width: min(38rem, 88vw); color: var(--enamel); display: grid; gap: .7rem }
 .stop-words h2 { font-size: clamp(2.5rem, 5.4vw, 4.9rem); line-height: .97 }
 .stop-words p { font-size: 1.24rem; line-height: 1.42; max-width: 29rem }
 /* The two shades are never quite invisible. That way the graphics card prepares them while the page is idle, and the ride doesn't stop for it. */
