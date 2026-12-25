@@ -140,6 +140,6 @@ node scripts/smooth.mjs roll # how evenly the front page moves under a mouse whe
 - Photos in the sample run: Dquai, Hannes Grobe, Dietmar Rabich and Ka23 13 (CC BY-SA 4.0), Stilfehler (CC0), from Wikimedia Commons.
 - Speech: [Moonshine](https://github.com/usefulsensors/moonshine) (MIT) with [Transformers.js](https://github.com/huggingface/transformers.js).
 - Coding partner: [Claude Code](https://claude.com/claude-code).
-- Lettering: [Barlow](https://github.com/jpt/barlow) and [Zen Kaku Gothic New](https://github.com/googlefonts/zenkakugothic-new) (OFL).
+- Lettering: [Barlow](https://github.com/jpt/barlow) and [Zen Kaku Gothic New](https://github.com/googlefonts/zen-kakugothic) (OFL).
 
 Code: MIT licence.
