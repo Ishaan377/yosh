@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { createPointingSense, fitFrame, type Spot } from '../core/pointer.ts'
 import type { FromPointer, ToPointer } from '../core/pointer.worker.ts'
 
@@ -11,8 +11,9 @@ export function loadPointer(): Worker {
   return worker
 }
 
-/** Looks at the camera up to 15 times a second and reports whether a finger is pointing, and at what. */
-export function usePointer(video: RefObject<HTMLVideoElement | null>, active: boolean, onPoint: (on: boolean, target: Spot | null) => void) {
+/** Looks at the camera up to 15 times a second and reports whether a finger is pointing, and at what. Returns whether the model has arrived, because until then pointing does nothing. */
+export function usePointer(video: RefObject<HTMLVideoElement | null>, active: boolean, onPoint: (on: boolean, target: Spot | null) => void): boolean {
+  const [awake, setAwake] = useState(false)
   const report = useRef(onPoint)
   report.current = onPoint
   useEffect(() => {
@@ -31,6 +32,7 @@ export function usePointer(video: RefObject<HTMLVideoElement | null>, active: bo
     }
     const hear = ({ data }: MessageEvent<FromPointer>) => {
       if (data.type === 'failed') { report.current(false, null); if (!stop) timer = window.setTimeout(next, 2000); return }
+      setAwake(true)
       if (data.type !== 'point' || data.id !== id) return
       const target = sense(data)
       report.current(target !== null, target)
@@ -40,4 +42,5 @@ export function usePointer(video: RefObject<HTMLVideoElement | null>, active: bo
     next()
     return () => { stop = true; window.clearTimeout(timer); w.removeEventListener('message', hear) }
   }, [active, video])
+  return awake
 }

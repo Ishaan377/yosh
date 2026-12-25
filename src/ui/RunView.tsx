@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type RefObject } from 'react'
 import { judgeCall, type Call } from '../core/call.ts'
-import { lookAt, snapshot } from '../core/camera.ts'
+import { cameraProblem, lookAt, snapshot, withoutVoice } from '../core/camera.ts'
 import { start, step, type CheckEvent, type CheckState } from '../core/check.ts'
 import { chooseCall, phrasesFor } from '../core/fit.ts'
 import { onScreen } from '../core/frame.ts'
@@ -35,18 +35,16 @@ export function RunView({ line, sample = false, onDone }: Props) {
   const open = async (withVoice: boolean) => {
     setOpening(true); setProblem(''); setQuiet(!withVoice)
     loadPointer()
-    const video = { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }
+    const video = { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, devices = navigator.mediaDevices as MediaDevices | undefined // browsers inside other apps have none
     try {
-      setStream(await navigator.mediaDevices.getUserMedia({ video, audio: withVoice ? { echoCancellation: true, noiseSuppression: true, autoGainControl: true } : false }))
-    } catch (e) {
-      const name = e instanceof DOMException ? e.name : ''
-      setProblem(name === 'NotAllowedError' ? 'Yosh needs permission to use the camera. Allow it in your browser’s address bar, then try again.'
-        : name === 'NotFoundError' ? (withVoice ? 'No camera or microphone was found. If you have a camera, try the button without the microphone.' : 'No camera was found on this device. You can still take the 30-second test.')
-        : 'The camera didn’t start. Close other apps that use it, then try again.')
-    }
+      const both = () => devices!.getUserMedia({ video, audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }), eyes = () => devices!.getUserMedia({ video })
+      setStream(await (withVoice ? both().catch((e: unknown) => { if (!withoutVoice(e)) throw e; setQuiet(true); return eyes() }) : eyes()))
+    } catch (e) { setProblem(cameraProblem(e, withVoice, Boolean(devices?.getUserMedia))) }
     setOpening(false)
   }
   useEffect(() => () => stream?.getTracks().forEach((t) => t.stop()), [stream])
+  // The small model for the finger is fetched while the person reads. The large one for the voice waits for their yes.
+  useEffect(() => { if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData !== true) loadPointer() }, [])
 
   if (stream || playing) return <Live stream={stream} line={line} quiet={quiet} onDone={onDone} />
   return (
@@ -63,14 +61,14 @@ export function RunView({ line, sample = false, onDone }: Props) {
           </>
         ) : (
           <>
-            <p>{line ? 'Walk to each thing with your phone. Point at it with one finger of your other hand, and say the words on the sign.' : 'Your cup, your shoe, a door. Point at it with one finger and say what it is.'}</p>
+            <p>{line ? 'Walk to each thing. Point at it with a finger of your free hand, and say the words on the sign.' : 'Your cup, your shoe, a door. Point at it with one finger and say what it is.'}</p>
             <ul className="facts">
               <li>Your finger and your voice are read on this device.</li>
-              <li>One photo for each check goes to an AI service, Adaption, that looks for a flame, running water or an open door. Yosh doesn’t keep it.</li>
+              <li>One photo per check goes to an AI service, Adaption, that looks for a flame, running water or an open door. Yosh doesn’t keep it.</li>
               <li>The first time, it loads about 40 MB.</li>
             </ul>
-            {problem && <p className="wrong" role="alert">{problem}</p>}
             <div className="gate-go">
+              {problem && <p className="wrong" role="alert">{problem}</p>}
               <button className="btn" disabled={opening} onClick={() => void open(true)}>{opening ? 'Starting…' : 'Turn on camera and microphone'}</button>
               <button className="link" disabled={opening} onClick={() => void open(false)}>Use the camera only, and tap instead of talking</button>
             </div>
@@ -127,7 +125,7 @@ function Live({ stream, line, quiet, onDone }: { stream: MediaStream | null; lin
   const { status, again, compare } = useVoice(ears, () => (line ? kinds.list : []), onHeard)
   useSample(stream ? null : clipFor(station.id, looks), video, speaker, status.state !== 'loading' && state.phase !== 'stopped')
 
-  usePointer(video, state.phase === 'ready', (on, target) => {
+  const awake = usePointer(video, state.phase === 'ready', (on, target) => {
     setFinger(target); touching.current = target !== null
     send({ type: 'point', on, t: performance.now(), target: target ?? { x: 0.5, y: 0.5 } })
   })
@@ -172,10 +170,14 @@ function Live({ stream, line, quiet, onDone }: { stream: MediaStream | null; lin
   const said = state.calledAt !== undefined || state.phase === 'looking' || state.phase === 'stamped'
   const pointed = state.phase !== 'ready' ? state.reason !== 'said' || pointing : pointing
   const thing = station.name.toLowerCase()
-  const canTap = quiet || status.state === 'failed'
+  // On a slow connection the voice model takes a while. Nobody has to wait for it: the call can be tapped until it's here.
+  const [slow, setSlow] = useState(false)
+  useEffect(() => { if (status.state !== 'loading') { setSlow(false); return } const timer = window.setTimeout(() => setSlow(true), 4000); return () => window.clearTimeout(timer) }, [status.state])
+  const canTap = quiet || status.state === 'failed' || (slow && stream !== null)
   const message =
     state.phase === 'looking' ? 'Looking where you pointed…'
     : state.phase === 'stamped' ? (state.agreed ? (line ? 'Yosh! It looks right to me too.' : `Yosh! That’s your ${thing}.`) : state.overruled || station.camera === 'no' ? 'Yosh! Stamped on your word.' : 'Stamped on your word. I couldn’t tell from here.')
+    : !awake && !said ? 'One moment, getting ready.'
     : pointed && !said ? (canTap ? 'Good. Now the call.' : line ? `Now say “${station.call}!”` : 'Now say what it is.')
     : said ? 'I heard you. Now point at it.'
     : line ? `Point at the ${thing}.` : 'Point at something.'
@@ -209,7 +211,7 @@ function Live({ stream, line, quiet, onDone }: { stream: MediaStream | null; lin
           {state.phase === 'ready' && canTap && line && <button className="btn plain-btn" onClick={() => call('match')}>Tap to say “{station.call}”</button>}
           {state.phase === 'ready' && canTap && !line && <NameIt onName={(name) => { const s = practiceStation(name); if (s) { spoken.current = null; setNamed(s); call('match') } }} />}
           {state.phase === 'ready' && status.state === 'failed' && <button className="link" onClick={again}>Try to listen again</button>}
-          {!(state.phase === 'ready' && canTap) && <p className="cue-ear">{state.phase !== 'ready' ? ' ' : status.state === 'off' ? 'Getting ready to listen' : status.state === 'loading' ? `Getting ready to listen, ${Math.round(status.done * 100)}%` : heard ? `I heard “${heard.replace(/[.!?]+$/, '')}”` : practised && !line ? `Listening. ${practised} so far.` : 'Listening'}</p>}
+          {!(state.phase === 'ready' && canTap && !slow) && <p className="cue-ear">{state.phase !== 'ready' ? ' ' : status.state === 'off' ? 'Getting ready to listen' : status.state === 'loading' ? `Getting ready to listen, ${Math.round(status.done * 100)}%` : heard ? `I heard “${heard.replace(/[.!?]+$/, '')}”` : practised && !line ? `Listening. ${practised} so far.` : 'Listening'}</p>}
         </section>
       )}
     </main>

@@ -122,6 +122,7 @@ Browsers only lend the camera to secure pages. To try it on your phone, run `npm
 npm test                     # the rules, the calls, the server's input checks
 npm run build                # types and production build
 node scripts/probe.mjs       # contrast, tap sizes and overflow on every screen, at eight sizes
+node scripts/thumb.mjs         # uses the whole app with taps, on six phones (Chrome and Safari engines)
 node scripts/smooth.mjs roll # how evenly the front page moves under a mouse wheel (or: nudge, pad, swipe)
 ```
 
