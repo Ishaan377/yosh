@@ -11,7 +11,7 @@ def black(path):
     im = Image.open(path).convert("RGB"); return float((np.asarray(im.resize((im.width // 4, im.height // 4), Image.NEAREST)).max(2) <= 1).mean() * 100)
 
 
-def spoiled(folder, most=0.6):
+def spoiled(folder, most=1.5):  # the deep shadow under the stove is 0.7 percent, a lost wall was 2.9 or more
     names = sorted(f for f in os.listdir(folder) if f.endswith(".png"))
     with ThreadPoolExecutor(8) as ex: return [f for f, v in zip(names, ex.map(lambda f: black(f"{folder}/{f}"), names)) if v > most]
 

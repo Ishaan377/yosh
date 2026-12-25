@@ -6,7 +6,8 @@ import { chooseCall, phrasesFor } from '../core/fit.ts'
 import { onScreen } from '../core/frame.ts'
 import type { Heard } from '../core/listen.worker.ts'
 import type { Spot } from '../core/pointer.ts'
-import { practiceStation } from '../core/practice.ts'
+import { compareWith, settle } from '../core/names.ts'
+import { practiceStation, thing as something } from '../core/practice.ts'
 import { clipFor } from '../core/sample.ts'
 import { play } from '../core/sound.ts'
 import type { Line, Station } from '../core/stations.ts'
@@ -107,23 +108,27 @@ function Live({ stream, line, quiet, onDone }: { stream: MediaStream | null; lin
   const onHeard = useCallback((h: Heard) => {
     setHeard(h.text.trim())
     if (!line) {
+      // Short words are often misheard, even as nothing at all. With a finger on something every sound counts, and the picture decides.
       const s = practiceStation(h.text)
-      if (s) { setNamed(s); call('match') }
+      if (!s && !touching.current) return
+      spoken.current = { id: h.id, text: h.text, name: s?.name ?? '' }
+      setNamed(s); call('match')
       return
     }
     const byFit = chooseCall(kinds.kinds, h.fit, h.best), byText = judgeCall(h.text, stations[index]!)
     call(byFit === 'contradiction' || byText === 'contradiction' ? 'contradiction' : byFit === 'match' || byText === 'match' ? 'match' : 'none')
   }, [line, kinds, call, stations, index])
+  const spoken = useRef<{ id: number; text: string; name: string } | null>(null), touching = useRef(false)
   const speaker = useRef<{ ctx: AudioContext; out: GainNode } | null>(null)
   const ears = useMemo(() => {
     if (!stream) return (ctx: AudioContext) => { const out = ctx.createGain(); out.connect(ctx.destination); speaker.current = { ctx, out }; return out }
     return quiet || stream.getAudioTracks().length === 0 ? null : (ctx: AudioContext) => ctx.createMediaStreamSource(stream)
   }, [stream, quiet])
-  const { status } = useVoice(ears, () => (line ? kinds.list : []), onHeard)
+  const { status, again, compare } = useVoice(ears, () => (line ? kinds.list : []), onHeard)
   useSample(stream ? null : clipFor(station.id, looks), video, speaker, status.state !== 'loading' && state.phase !== 'stopped')
 
   usePointer(video, state.phase === 'ready', (on, target) => {
-    setFinger(target)
+    setFinger(target); touching.current = target !== null
     send({ type: 'point', on, t: performance.now(), target: target ?? { x: 0.5, y: 0.5 } })
   })
   const pointing = state.pointedAt !== undefined && finger !== null
@@ -136,21 +141,28 @@ function Live({ stream, line, quiet, onDone }: { stream: MediaStream | null; lin
     photo.current = snapshot(video.current, state.target, 220, true)
     const attempt = state.attempt
     // A photo can't settle this one, so none is sent and the check rests on the person.
-    const look = station.camera === 'no' ? Promise.resolve({ verdict: 'unsure' as const, seen: '' }) : lookAt(snapshot(video.current, state.target, 640, true), station.claim, line ? 'check' : 'name')
-    void look.then((l) => { if (!gone) send({ type: 'look', attempt, verdict: l.verdict, seen: l.seen, t: performance.now() }) })
+    const look = station.camera === 'no' ? Promise.resolve({ verdict: 'unsure' as const, seen: '' }) : lookAt(snapshot(video.current, state.target, 640, true), station.claim || 'something', line ? 'check' : 'name')
+    void look.then(async (l) => {
+      const s = spoken.current
+      if (!line && l.verdict !== 'yes' && s) { // the camera says what it sees; now the speech model says whether the sound could have been that
+        const c = compareWith(l.seen, s.text, s.name), h = c && (await compare(s.id, c.phrases)), word = c && h && settle(c, h.fit, h.best)
+        if (word && !gone) { setNamed(something(word)); l = { ...l, verdict: 'yes' } }
+      }
+      if (!gone) send({ type: 'look', attempt, verdict: l.verdict, seen: l.seen, t: performance.now() })
+    })
     return () => { gone = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.phase, state.attempt])
 
   useEffect(() => {
-    if (state.phase === 'stopped') play('stop')
+    if (state.phase === 'stopped') play(line ? 'stop' : 'point')
     if (state.phase !== 'stamped') return
     play('stamp')
     const stamp: Mark = { station: station.id, name: station.name, call: station.call, at: Date.now(), agreed: Boolean(state.agreed), seen: state.seen ?? '', photo: photo.current }
     if (line) { run.current.stamps = [...run.current.stamps, stamp]; if (stream) saveRun(run.current) }
     const timer = window.setTimeout(() => {
       if (line && index + 1 >= stations.length) { play('depart'); onDone(run.current); return }
-      if (line) setIndex((i) => i + 1); else { setNamed(null); setPractised((n) => n + 1) }
+      if (line) setIndex((i) => i + 1); else { setNamed(null); spoken.current = null; setPractised((n) => n + 1) }
       setHeard(''); setFinger(null); setLooks(0); send({ type: 'next' })
     }, 2100)
     return () => window.clearTimeout(timer)
@@ -175,14 +187,15 @@ function Live({ stream, line, quiet, onDone }: { stream: MediaStream | null; lin
       {finger && state.phase === 'ready' && <Ring video={video.current} at={finger} mirrored={mirrored} />}
       <a className="leave" href="#/" aria-label="Leave this run"><CloseIcon /></a>
       <div className="run-top">
-        <StationSign id={station.id} name={line ? station.name : (named?.name ?? 'Anything')} prev={line ? stations[index - 1]?.name : undefined} next={line ? stations[index + 1]?.name : undefined} light={stamped ? 'green' : 'red'} />
+        <StationSign id={station.id} name={line ? station.name : named ? named.name[0]!.toUpperCase() + named.name.slice(1) : 'Anything'} prev={line ? stations[index - 1]?.name : undefined} next={line ? stations[index + 1]?.name : undefined} light={stamped ? 'green' : 'red'} />
       </div>
       {stamped && <div className="run-stamp lands"><Stamp call={line ? station.call : station.name} at={Date.now()} agreed={Boolean(state.agreed)} /></div>}
       {stopped ? (
-        <section className="halt">
-          <h2 role="alert">Stop.</h2>
-          <p>{state.reason === 'said' ? `You said it isn’t safe. Fix the ${thing} first, then check it again.` : `I see ${state.seen || (line ? 'something that doesn’t look safe' : 'something else')}.`}</p>
-          <button className="btn plain-btn" onClick={() => { setNamed(null); setHeard(''); setLooks((n) => n + 1); send({ type: 'again' }) }}>{stream ? 'Look again' : 'Turn it off and look again'}</button>
+        <section className={`halt${line ? '' : ' mild'}`}>
+          <h2 role="alert">{line ? 'Stop.' : 'Not quite.'}</h2>
+          <p>{!line ? `I see ${state.seen || 'something else'}. ${named ? `I heard “${named.name}”.` : 'I didn’t catch what you said.'}`
+            : state.reason === 'said' ? `You said it isn’t safe. Fix the ${thing} first, then check it again.` : `I see ${state.seen || 'something that doesn’t look safe'}.`}</p>
+          <button className="btn plain-btn" onClick={() => { setNamed(null); spoken.current = null; setHeard(''); setLooks((n) => n + 1); send({ type: 'again' }) }}>{!line ? 'Try again' : stream ? 'Look again' : 'Turn it off and look again'}</button>
           {state.reason === 'seen' && line && stream && <button className="link" onClick={() => send({ type: 'overrule' })}>The camera is wrong. Stamp it on my word</button>}
         </section>
       ) : (
@@ -194,8 +207,9 @@ function Live({ stream, line, quiet, onDone }: { stream: MediaStream | null; lin
             <Bulb on={stamped && Boolean(state.agreed)} busy={state.phase === 'looking'} unsure={stamped && !state.agreed} label="See" />
           </ol>
           {state.phase === 'ready' && canTap && line && <button className="btn plain-btn" onClick={() => call('match')}>Tap to say “{station.call}”</button>}
-          {state.phase === 'ready' && canTap && !line && <NameIt onName={(name) => { const s = practiceStation(name); if (s) { setNamed(s); call('match') } }} />}
-          {!(state.phase === 'ready' && canTap) && <p className="cue-ear">{state.phase !== 'ready' ? ' ' : status.state === 'loading' ? `Getting ready to listen, ${Math.round(status.done * 100)}%` : heard ? `I heard “${heard.replace(/[.!?]+$/, '')}”` : practised && !line ? `Listening. ${practised} so far.` : 'Listening'}</p>}
+          {state.phase === 'ready' && canTap && !line && <NameIt onName={(name) => { const s = practiceStation(name); if (s) { spoken.current = null; setNamed(s); call('match') } }} />}
+          {state.phase === 'ready' && status.state === 'failed' && <button className="link" onClick={again}>Try to listen again</button>}
+          {!(state.phase === 'ready' && canTap) && <p className="cue-ear">{state.phase !== 'ready' ? ' ' : status.state === 'off' ? 'Getting ready to listen' : status.state === 'loading' ? `Getting ready to listen, ${Math.round(status.done * 100)}%` : heard ? `I heard “${heard.replace(/[.!?]+$/, '')}”` : practised && !line ? `Listening. ${practised} so far.` : 'Listening'}</p>}
         </section>
       )}
     </main>

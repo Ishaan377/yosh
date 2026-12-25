@@ -5,4 +5,5 @@ export const RESULTS = {
   tones: { light: 98, medium: 98, dark: 96 },
   see: { unsafe: 28, unsafePassed: 1, unsafeStopped: 26, safe: 32, safeConfirmed: 30 },
   say: { voices: 28, calls: 224, understood: 217, opposite: 224, oppositePassed: 0, chatter: 144, chatterPassed: 0 },
+  names: { clips: 448, understood: 446, byTranscription: 289, wrongAccepted: 6 },
 }

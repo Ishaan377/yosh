@@ -40,8 +40,8 @@ export function Film({ t, line, shots, hands, reels }: Props) {
       picture = (
         <>
           <img className="full soft" src={`${A}/ride/${before}.jpg`} alt="" style={{ scale: String(zoom) }} /><img className="full soft" src={`${A}/ride/${after}.jpg`} alt="" style={{ scale: String(zoom), opacity: begun ? go(t, stamped, 0.25) : 0 }} /><div className="shade strong" />
-          <div className="lamps3">{['Point', 'Say', 'See'].map((l, i) => { const busy = begun && i === 2 && at >= m[`look${stop}`]! && !done; return <div key={l} style={shown(begun ? 1 : go(t, n5.start + [0.1, 1.05, 2.0][i]!, 0.3))}><img src={`/art/bulb-${busy ? 'amber' : on[i] ? 'green' : 'off'}.webp`} alt="" />{l}</div> })}</div>
-          {begun && !over && <h1 className="big low call"><span className="sig"><img src="/art/signal-off.webp" alt="" /><img src={`/art/signal-${done ? 'green' : 'red'}.webp`} alt="" /></span><span style={wipe(go(t, u.start, 0.4))}>{name}</span></h1>}
+          <div className="lamps3">{['Point', 'Say', 'See'].map((l, i) => { const busy = begun && i === 2 && at >= m[`look${stop}`]! && !done; return <div key={l} style={shown(begun ? 1 : go(t, n5.start + [0.1, 1.05, 2.0][i]!, 0.3))}><img src={`${A}/lamps/bulb-${busy ? 'amber' : on[i] ? 'green' : 'off'}.png`} alt="" />{l}</div> })}</div>
+          {begun && !over && <h1 className="big low call"><span className="sig"><img src={`${A}/lamps/signal-off.png`} alt="" /><img src={`${A}/lamps/signal-${done ? 'green' : 'red'}.png`} alt="" /></span><span style={wipe(go(t, u.start, 0.4))}>{name}</span></h1>}
           {over && <h1 className="big low" style={wipe(go(t, line.clips.find((c) => c.name === 'home' && c.from >= m.ticket!)!.start, 0.5))}>Off you go.</h1>}
           {phone()}
         </>
@@ -57,8 +57,8 @@ export function Film({ t, line, shots, hands, reels }: Props) {
       picture = (
         <div className="full ink">
           <h1 className="big rule"><span style={wipe(go(t, stopAt, 0.5))}>The AI can stop you.</span><span style={wipe(go(t, never, 0.6))}>It can never say yes for you.</span></h1>
-          <div className="lamps3 rule-lamps">{['Point', 'Say', 'See'].map((l, i) => <div key={l}><img src={`/art/bulb-${i < 2 ? 'off' : last ? 'amber' : t >= never ? 'green' : 'off'}.webp`} alt="" />{l}</div>)}</div>
-          <div className="sig giant" style={{ rotate: `${t > never && t < never + 0.7 ? Math.sin((t - never) * 42) * 2.4 * (1 - (t - never) / 0.7) : 0}deg` }}><img src="/art/signal-off.webp" alt="" /><img src="/art/signal-red.webp" alt="" style={{ opacity: t >= stopAt - 1 ? 1 : 0 }} /></div>
+          <div className="lamps3 rule-lamps">{['Point', 'Say', 'See'].map((l, i) => <div key={l}><img src={`${A}/lamps/bulb-${i < 2 ? 'off' : last ? 'amber' : t >= never ? 'green' : 'off'}.png`} alt="" />{l}</div>)}</div>
+          <div className="sig giant" style={{ rotate: `${t > never && t < never + 0.7 ? Math.sin((t - never) * 42) * 2.4 * (1 - (t - never) / 0.7) : 0}deg` }}><img src={`${A}/lamps/signal-off.png`} alt="" /><img src={`${A}/lamps/signal-red.png`} alt="" style={{ opacity: t >= stopAt - 1 ? 1 : 0 }} /></div>
           {last && <div className="word-stamp" style={{ scale: String(2.1 - 1.1 * go(t, tell + 0.55, 0.22)), opacity: clamp((t - tell - 0.5) * 9) }}><Stamp call="Stove off" at={new Date(2026, 11, 25, 9, 27).getTime()} agreed={false} /></div>}
         </div>
       ); break
@@ -96,7 +96,7 @@ export function Film({ t, line, shots, hands, reels }: Props) {
           {reel('out')}<div className="shade" style={shown(go(t, n.start, 0.5) * (1 - go(t, yosh + 1.2, 0.5)))} />
           {t < yosh && <h1 className="big low" style={wipe(go(t, n.start + 0.6, 0.6))}>Did you turn off the stove?</h1>}{t >= yosh && t < yosh + 1.7 && <h1 className="big low yosh" style={shown(1 - go(t, yosh + 1.25, 0.45))}>Yosh!</h1>}
           <div className="full day" style={shown(both((t - a - 7.3) / 0.7))} />
-          {t >= card && <div className="end-sign" style={{ translate: `0 ${(1 - k) * -560}px`, rotate: `${swing}deg` }}><i /><i /><div className="end-board"><b>Yosh</b><span lang="ja">ヨシ！</span><em /><small>Point at it, say it out loud, and an AI checks the spot.</small></div><span className="sig"><img src="/art/signal-off.webp" alt="" /><img src="/art/signal-green.webp" alt="" /></span></div>}
+          {t >= card && <div className="end-sign" style={{ translate: `0 ${(1 - k) * -560}px`, rotate: `${swing}deg` }}><i /><i /><div className="end-board"><b>Yosh</b><span lang="ja">ヨシ！</span><em /><small>Point at it, say it out loud, and an AI checks the spot.</small></div><span className="sig"><img src={`${A}/lamps/signal-off.png`} alt="" /><img src={`${A}/lamps/signal-green.png`} alt="" /></span></div>}
           <p className="credits" style={shown(go(t, card + 0.9, 0.6))}>Made for SLAY HACKS 2026. Everything you saw the app do was recorded from the real app.<br />Hallway, train, glove and hands modelled in Blender. Photos in the recordings: Dquai, Hannes Grobe, Dietmar Rabich and Ka23 13 (CC BY-SA 4.0), Stilfehler (CC0), from Wikimedia Commons.<br />The voices are computer-made (Kokoro).</p>
         </>
       )
@@ -106,7 +106,7 @@ export function Film({ t, line, shots, hands, reels }: Props) {
 }
 
 /** These are on the screen already, in large letters. */
-const BIG = new Set(['Did I turn off the stove?', 'Did you turn off the stove?', 'Stove off?', 'Yes, at nine twenty-seven.'])
+const BIG = new Set(['Did I turn off the stove?', 'So, did you turn off the stove?', 'Stove off?', 'Yes, at nine twenty-seven.'])
 
 /** What the narrator is saying, one sentence at a time. */
 function Caption({ t, cues }: { t: number; cues: Cue[] }) {
@@ -114,7 +114,7 @@ function Caption({ t, cues }: { t: number; cues: Cue[] }) {
   if (!c) return null
   const parts = c.text.match(/[^.?!]+[.?!]+/g)?.map((s) => s.trim()) ?? [c.text], total = c.text.length
   let at = c.start
-  for (const p of parts) { const len = ((c.end - c.start) * (p.length + 1)) / total; if (t < at + len || p === parts.at(-1)) return BIG.has(p) ? null : <p className="caption">{p}</p>; at += len }
+  for (const p of parts) { const len = ((c.end - c.start) * (p.length + 1)) / total; if (t < at + len || p === parts.at(-1)) return BIG.has(p) ? null : <p className="caption">{p.replaceAll("'", '’')}</p>; at += len }
   return null
 }
 

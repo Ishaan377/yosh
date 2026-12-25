@@ -6,6 +6,7 @@
 import { AutoProcessor, AutoTokenizer, cat, env, MoonshineForConditionalGeneration, Tensor, type PreTrainedModel, type PreTrainedTokenizer, type Processor } from '@huggingface/transformers'
 import { scorePhrases } from './fit.ts'
 import { setUpRuntime } from './ort.ts'
+import { retry } from './retry.ts'
 
 env.allowRemoteModels = false
 env.allowLocalModels = true
@@ -67,7 +68,8 @@ async function hear(e: Ear, audio: Float32Array, phrases: string[]): Promise<Omi
 
 self.onmessage = async ({ data }: MessageEvent<ToListener>) => {
   try {
-    const e = await (ear ??= load())
+    // One dropped connection shouldn't cost the person their voice. If it still fails, the next request starts afresh.
+    const e = await (ear ??= retry(load, [800, 2500]).catch((why: unknown) => { ear = undefined; throw why }))
     if (data.type === 'load') return post({ type: 'ready' })
     post({ type: 'text', id: data.id, ...(await hear(e, data.audio, data.phrases)) })
   } catch (err) {

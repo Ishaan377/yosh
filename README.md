@@ -62,6 +62,8 @@ Everything needed to repeat it is in [`training/`](training).
 
 Short calls like "stove off" are hard to transcribe, and mixing up *on* and *off* is the one mistake we can't make. So Yosh doesn't rely on the transcript. It asks the speech model how well the sound fits each phrase we expect: the call, its dangerous opposite, and unrelated ones. "Off" has to beat "on" by a clear margin.
 
+"Point at anything" has no list of expected calls, and transcribing single words goes badly wrong ("Phone!" became "Thon."). There the two models help each other: the vision model says what it sees, and the speech model says whether the sound could have been that word, compared with other everyday words ([`src/core/names.ts`](src/core/names.ts)). In our test with 28 voices this raised the share of words understood from 65% to 99%.
+
 ### Never waiting for a slow answer
 
 The photo goes to Qwen 3.5 first. If it hasn't answered after 1.8 seconds, Gemma 4 is asked the same question, and the quicker answer is used ([`api/_adaption.ts`](api/_adaption.ts)). We tested both on the same photos, see below.
@@ -82,6 +84,7 @@ The hallway, the train, the glove, the lamps and every morning of the test are m
 | **Say:** correct calls it understood in a quiet room | 112 of 112 |
 | **Say:** correct calls it understood through loud hiss | 105 of 112 |
 | **Say:** everyday chatter it mistook for a call | 0 of 144 |
+| **Practice:** single words understood (transcription alone: 289) | **446 of 448**, and 6 of 448 wrong things accepted |
 | **Point:** fingertip placed correctly in real first-person photos | **126 of 193** (MediaPipe on its most lenient setting: 46) |
 | **Point:** everyday photos with nobody pointing where it saw a finger | 23 of 400 |
 | **Point:** unseen 3D hands found, by skin tone (light, medium, dark) | 98%, 98%, 96% |

@@ -15,7 +15,13 @@ async function record(name, size, video, steps) {
   await cdp.send('Emulation.setTimezoneOverride', { timezoneId: 'America/New_York' }); await p.clock.setFixedTime(new Date('2026-12-25T09:27:30-05:00')) // the narrator says 9:27
   const times = [], marks = {}; let t0 = 0; const mark = (k) => { marks[k] = +((Date.now() - t0) / 1000).toFixed(2) }
   const files = [] // Chrome says when each picture was taken, so a busy computer can't shift the timing
-  cdp.on('Page.screencastFrame', ({ data, sessionId, metadata }) => { void cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {}); const t = metadata.timestamp - t0 / 1000; if (times.length && t - times.at(-1) < 0.02) return; files.push(writeFile(`${dir}/${times.length}.jpg`, Buffer.from(data, 'base64'))); times.push(+t.toFixed(3)) })
+  const keep = (data, at) => { files.push(writeFile(`${dir}/${times.length}.jpg`, Buffer.from(data, 'base64'))); times.push(+at.toFixed(3)) }
+  let late, timer // pictures closer together than 20 ms are skipped, but never the last one before things stand still
+  cdp.on('Page.screencastFrame', ({ data, sessionId, metadata }) => {
+    void cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {}); const at = metadata.timestamp - t0 / 1000; clearTimeout(timer)
+    if (!times.length || at - times.at(-1) >= 0.02) { late = undefined; keep(data, at); return }
+    late = { data, at }; timer = setTimeout(() => { if (late) keep(late.data, late.at); late = undefined }, 60)
+  })
   const go = async () => { t0 = Date.now(); await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, everyNthFrame: name === 'test' ? 4 : 1 }) }
   try { await steps(p, go, mark) } catch (e) { console.log(name, 'stopped early:', e.message.split('\n')[0]) }
   await pause(400); await cdp.send('Page.stopScreencast').catch(() => {}); await Promise.all(files); await ctx.close(); rmSync(prof, { recursive: true, force: true }); writeFileSync(`${dir}/times.json`, JSON.stringify({ times, marks }))

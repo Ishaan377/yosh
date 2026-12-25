@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Point at it, say it, stop worrying: the Japanese railway pointing-and-calling check, with AI as a second pair of eyes",
+  "description": "Did you turn off the stove? Point at it, say it out loud, and an AI checks the spot. A habit from Japan's railways, for your home.",
   "license": "MIT",
   "scripts": {
     "dev": "vite",
@@ -13,7 +13,7 @@
     "start": "node --env-file-if-exists=.env.local scripts/serve.mjs"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",

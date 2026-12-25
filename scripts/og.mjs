@@ -8,4 +8,6 @@ await p.evaluate(() => {
     <h1 style="position:absolute;left:58px;top:134px;font-size:91px;line-height:.96">Did you turn<br>off the stove?</h1>
     <p style="position:absolute;left:60px;top:346px;width:420px;font-size:27px;line-height:1.36;font-weight:500">Point at it, say it out loud, and an AI checks the spot.</p></div>`
 })
-await p.waitForTimeout(700); await p.screenshot({ path: 'public/og.jpg', type: 'jpeg', quality: 88 }); await b.close()
+await p.waitForTimeout(700); await p.screenshot({ path: 'public/og.jpg', type: 'jpeg', quality: 88 }); // and the same for the video, a little larger
+if (process.argv[2]) { await p.setViewportSize({ width: 1280, height: 720 }); await p.evaluate(() => { document.querySelector('h1').style.cssText += 'top:150px;font-size:104px'; document.querySelector('p').style.display = 'none' }); await p.screenshot({ path: process.argv[2], type: 'jpeg', quality: 92 }) } // thumbnail
+await b.close()

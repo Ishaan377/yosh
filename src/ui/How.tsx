@@ -43,6 +43,7 @@ export function How() {
                   <tr><td>Opposite calls, such as “stove on”, that it let through</td><td><strong>{R.say.oppositePassed} of {R.say.opposite}</strong></td></tr>
                   <tr><td>Correct calls it understood, half of them through loud hiss</td><td>{R.say.understood} of {R.say.calls}</td></tr>
                   <tr><td>Everyday chatter it mistook for a call</td><td>{R.say.chatterPassed} of {R.say.chatter}</td></tr>
+                  <tr><td>Single words it understood in practice (transcription alone: {R.names.byTranscription})</td><td>{R.names.understood} of {R.names.clips}</td></tr>
                   <tr><td>Real first-person photos where it found the pointing finger</td><td>{R.point.ours} of {R.point.photos}</td></tr>
                   <tr><td>Photos with nobody pointing where it saw a finger anyway</td><td>{R.falseAlarms.ours} of {R.falseAlarms.photos}</td></tr>
                 </tbody>

@@ -34,7 +34,7 @@ def studio(width, height, samples, transparent=True, ortho=None, at=(0, -1, 0), 
 def lens_unit(x, z, colour, lit, visor=False):
     steel = H.mat("steel", "#d2d5d6", 0.2, 1.0); case = H.mat("case", "#1c2723", 0.34, coat=0.3); m = H.lens(f"l-{x}-{z}", colour, lit)
     if lit:  # a hot centre and a deep, saturated edge, like a real lamp behind coloured glass
-        n = m.node_tree; b = next(q for q in n.nodes if q.type == "BSDF_PRINCIPLED"); lw = n.nodes.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = 0.35; r = n.nodes.new("ShaderNodeValToRGB"); hot, deep = {"red": ("#ff5f3a", "#c50f02"), "green": ("#b9ffd2", "#07b561"), "amber": ("#fff0b0", "#f59300")}[colour]
+        n = m.node_tree; b = next(q for q in n.nodes if q.type == "BSDF_PRINCIPLED"); lw = n.nodes.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = 0.35; r = n.nodes.new("ShaderNodeValToRGB"); hot, deep = {"red": ("#ff3d20", "#b00800"), "green": ("#b9ffd2", "#07b561"), "amber": ("#fff0b0", "#f59300")}[colour]
         r.color_ramp.elements[0].color = H.srgb(hot); r.color_ramp.elements[1].color = H.srgb(deep); r.color_ramp.elements[1].position = 0.55; n.links.new(lw.outputs["Facing"], r.inputs[0]); n.links.new(r.outputs[0], b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = 0.92; b.inputs["Base Color"].default_value = (0, 0, 0, 1)
     H.lathe("lens", [(0, 0.012), (0.012, 0.0112), (0.024, 0.0075), (0.032, 0.0)], (x, 0, z), m, "-Y"); H.lathe("ring", [(0.0315, 0.0), (0.033, 0.006), (0.0385, 0.0065), (0.0405, 0)], (x, 0, z), steel, "-Y")
     if visor: v = H.lathe("visor", [(0.0405, 0), (0.043, 0.05), (0.0415, 0.05), (0.039, 0)], (x, 0, z), case, "-Y"); H.cut(v, (x - 0.06, -0.09, z - 0.06), (x + 0.06, 0.02, z + 0.004))
@@ -45,8 +45,8 @@ def lamps(out):
     def plain(*a): keep(*a); v = bpy.context.scene.view_settings; v.look = "None"; v.view_transform = "Standard"
     H.engine = plain
     for name, r, g in (("off", False, False), ("red", True, False), ("green", False, True)):
-        studio(264, 500, 128, ortho=0.236, at=(0, -1, 0)); H.box("case", (-0.054, 0, -0.112), (0.054, 0.05, 0.112), H.mat("case", "#1c2723", 0.34, coat=0.3), 0.05, 10); lens_unit(0, 0.051, "red", r, True); lens_unit(0, -0.053, "green", g, True); render(f"{out}/signal-{name}.png")
-    for name, colour, lit in (("off", "green", False), ("green", "green", True), ("amber", "amber", True)): studio(200, 200, 128, ortho=0.084, at=(0, -1, 0)); lens_unit(0, 0, colour, lit); render(f"{out}/bulb-{name}.png")
+        studio(792, 1500, 96, ortho=0.236, at=(0, -1, 0)); H.box("case", (-0.054, 0, -0.112), (0.054, 0.05, 0.112), H.mat("case", "#1c2723", 0.34, coat=0.3), 0.05, 10); lens_unit(0, 0.051, "red", r, True); lens_unit(0, -0.053, "green", g, True); render(f"{out}/signal-{name}.png")
+    for name, colour, lit in (("off", "green", False), ("green", "green", True), ("amber", "amber", True)): studio(400, 400, 96, ortho=0.084, at=(0, -1, 0)); lens_unit(0, 0, colour, lit); render(f"{out}/bulb-{name}.png")
 
 
 def glove(out):

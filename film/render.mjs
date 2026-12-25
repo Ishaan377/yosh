@@ -4,7 +4,8 @@ import { chromium } from '@playwright/test'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { rmSync, writeFileSync } from 'node:fs'
-const [out, ...stills] = process.argv.slice(2), FPS = 30, PAGES = Number(process.env.PAGES ?? 5), b = await chromium.launch({ channel: 'chrome', args: ['--force-color-profile=srgb'] })
+import { resolve } from 'node:path'
+const [target, ...stills] = process.argv.slice(2), out = resolve(target ?? ''), FPS = 30, PAGES = Number(process.env.PAGES ?? 5), b = await chromium.launch({ channel: 'chrome', args: ['--force-color-profile=srgb'] })
 const open = async () => {
   const p = await b.newPage({ viewport: { width: 1920, height: 1080 } }), cdp = await p.context().newCDPSession(p); p.on('pageerror', (e) => console.log('PAGE', e.message.slice(0, 300)))
   await p.goto('http://localhost:4310/film/index.html'); await p.waitForFunction(() => document.title === 'ready', null, { timeout: 60_000 })

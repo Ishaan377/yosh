@@ -2,6 +2,7 @@
 import * as ort from 'onnxruntime-web/wasm'
 import { setUpRuntime } from './ort.ts'
 import { readMaps, type Pointing } from './pointer.ts'
+import { retry } from './retry.ts'
 
 export type ToPointer = { type: 'load' } | { type: 'frame'; id: number; width: number; height: number; pixels: ArrayBuffer }
 export type FromPointer = { type: 'ready' } | { type: 'failed'; why: string } | ({ type: 'point'; id: number; ms: number } & Pointing)
@@ -25,7 +26,7 @@ async function look(s: ort.InferenceSession, width: number, height: number, pixe
 
 self.onmessage = async ({ data }: MessageEvent<ToPointer>) => {
   try {
-    const s = await (session ??= load())
+    const s = await (session ??= retry(load, [800, 2500]))
     if (data.type === 'load') return post({ type: 'ready' })
     const began = performance.now(), found = await look(s, data.width, data.height, new Uint8ClampedArray(data.pixels))
     post({ type: 'point', id: data.id, ms: performance.now() - began, ...found })

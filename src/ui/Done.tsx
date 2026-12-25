@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import type { Run } from '../core/ticket.ts'
 import { Bar } from './Bar.tsx'
 import { clock, Stamp } from './Stamp.tsx'
@@ -5,6 +6,8 @@ import { clock, Stamp } from './Stamp.tsx'
 /** The end of a line: the front door opens, and here is a card ticket with every stamp on it. */
 export function Done({ run, sample }: { run: Run; sample: boolean }) {
   const alone = run.stamps.filter((s) => !s.agreed).length
+  // The front page shows this picture next, so it is fetched now.
+  useEffect(() => { new Image().src = `/ride/clear-${window.matchMedia('(max-aspect-ratio: 95/100)').matches ? 'tall' : 'wide'}.webp` }, [])
   return (
     <main className="arrival">
       <picture><source media="(max-aspect-ratio: 95/100)" srcSet="/ride/arrive-tall.webp" /><img src="/ride/arrive-wide.webp" alt="The red front door swings open, and daylight falls into the hallway." /></picture>
