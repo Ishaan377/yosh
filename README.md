@@ -63,8 +63,10 @@ The check itself is a small state machine with no AI in it ([`src/core/check.ts`
 
 We began with Google's MediaPipe hand tracker. It's very good at hands that face the camera. When you point, though, the camera sees your hand from behind, and in real first-person photos the tracker rarely found it. So we trained our own:
 
-- **Pictures:** 47,000 renders of a rigged 3D hand with random skin tone, nails, sleeve, light, lens and angle, pasted over everyday photos, plus real photos of people making gestures at the camera. Many of the hands are *not* pointing (fist, open palm, two fingers, thumbs up…), so the model learns the difference.
+- **Pictures:** 63,000 renders of a rigged 3D hand with random skin tone, nails, sleeve, light, lens and angle, pasted over everyday photos, plus real photos of people making gestures at the camera. Many of the hands are *not* pointing (fist, open palm, two fingers, thumbs up…), so the model learns the difference.
 - **Model:** a MobileNetV3 with a light decoder. It draws two heat maps, one for the fingertip and one for its knuckle. If nobody points, both stay dark.
+- **Shadows and bad cameras:** the first version sometimes followed the shadow of the finger, and lost it in dim rooms. So we added finger-shaped shadows (as something *not* to follow), grain, blur and steep angles to the pictures, and mixed the old and the new training. With a simulated cheap camera and a shadow in the picture it now finds the finger in 308 of 400 pictures instead of 180.
+- **Between pictures:** the ring needs two pictures in a row to believe in a finger, forgives a bad one, and doesn't leap to a far-away spot unless it stays there ([`src/core/pointer.ts`](src/core/pointer.ts)).
 - **Test:** real first-person photos that were never used for training.
 
 Everything needed to repeat it is in [`training/`](training).
@@ -96,9 +98,9 @@ The hallway, the train, the glove, the lamps and every morning of the test are m
 | **Say:** correct calls it understood through loud hiss | 105 of 112 |
 | **Say:** everyday chatter it mistook for a call | 0 of 144 |
 | **Practice:** single words understood (transcription alone: 289) | **446 of 448**, and 6 of 448 wrong things accepted |
-| **Point:** fingertip placed correctly in real first-person photos | **126 of 193** (MediaPipe on its most lenient setting: 46) |
-| **Point:** everyday photos with nobody pointing where it saw a finger | 23 of 400 |
-| **Point:** unseen 3D hands found, by skin tone (light, medium, dark) | 98%, 98%, 96% |
+| **Point:** fingertip placed correctly in real first-person photos | **143 of 193** (MediaPipe on its most lenient setting: 46) |
+| **Point:** everyday photos with nobody pointing where it saw a finger in a single picture (the app wants two in a row) | 31 of 400 |
+| **Point:** unseen 3D hands found, by skin tone (light, medium, dark) | 98%, 97%, 93% |
 
 The pointing model is 3.6 MB and takes about 20 ms per picture in a browser on a laptop. The photo check usually answers in one to four seconds.
 

@@ -34,7 +34,7 @@ export function usePointer(video: RefObject<HTMLVideoElement | null>, active: bo
       if (data.type === 'failed') { report.current(false, null); if (!stop) timer = window.setTimeout(next, 2000); return }
       setAwake(true)
       if (data.type !== 'point' || data.id !== id) return
-      const target = sense(data)
+      const target = sense(data, performance.now())
       report.current(target !== null, target)
       timer = window.setTimeout(next, Math.max(0, 66 - (performance.now() - sent)))
     }

@@ -35,7 +35,7 @@ export function Home() {
       <section className="part finger">
         <h2>We had to teach it to see your finger</h2>
         <OwnEyes />
-        <div className="score"><Dots name="Google’s hand tracker, on its most lenient setting" hit={R.point.stock} /><Dots name="Our own model, trained on 47,000 pictures of a 3D hand" hit={R.point.ours} /></div>
+        <div className="score"><Dots name="Google’s hand tracker, on its most lenient setting" hit={R.point.stock} /><Dots name="Our own model, trained on 63,000 pictures of a 3D hand" hit={R.point.ours} /></div>
         <p>Each dot is a real photo of someone pointing, taken from their own eyes. A dark dot means the fingertip was found in the right place. Our model had never seen any of them. <a href="#/how">How it works, and what it gets wrong</a></p>
       </section>
       <footer className="foot on-dark">

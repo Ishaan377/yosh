@@ -47,7 +47,7 @@ export function How() {
           <div>
             <p>We started with Google’s hand tracker. It’s good at hands that face the camera. But when you point, the camera sees your hand from behind, the way you do. In {R.point.photos} real photos taken from the pointer’s own eyes, it placed the fingertip correctly in {R.point.stock}, even on its most lenient setting. Ours does it in <strong>{R.point.ours}</strong>.</p>
             <OwnEyes />
-            <p>We had no such photos to learn from, so we made our own: 47,000 pictures of a 3D hand, with random skin tones, sleeves, light and angles, over everyday scenes. The real photos were only ever used for testing. That’s one picture at a time; your camera gives it ten tries a second.</p>
+            <p>We had no such photos to learn from, so we made our own: 63,000 pictures of a 3D hand, with random skin tones, sleeves, light and angles, over everyday scenes. Some are dark and grainy, and many show the shadow of the finger too, so it learns to follow the finger and not the shadow. The real photos were only ever used for testing. That’s one picture at a time; your camera gives it ten tries a second.</p>
           </div>
         </section>
         <section>
@@ -65,7 +65,7 @@ export function How() {
                   <tr><td>Everyday chatter it mistook for a call</td><td>{R.say.chatterPassed} of {R.say.chatter}</td></tr>
                   <tr><td>Single words it understood in practice (transcription alone: {R.names.byTranscription})</td><td>{R.names.understood} of {R.names.clips}</td></tr>
                   <tr><td>Real first-person photos where it found the pointing finger</td><td>{R.point.ours} of {R.point.photos}</td></tr>
-                  <tr><td>Photos with nobody pointing where it saw a finger anyway</td><td>{R.falseAlarms.ours} of {R.falseAlarms.photos}</td></tr>
+                  <tr><td>Single photos with nobody pointing where it saw a finger anyway (the app needs two in a row)</td><td>{R.falseAlarms.ours} of {R.falseAlarms.photos}</td></tr>
                 </tbody>
               </table>
             </div>

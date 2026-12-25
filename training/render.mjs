@@ -1,4 +1,4 @@
-// node training/render.mjs <folder> <count> [first seed] [usual|wide|other]     (needs `npm run dev` running)
+// node training/render.mjs <folder> <count> [first seed] [usual|wide|hard|person|other]     (needs `npm run dev` running)
 import { chromium } from '@playwright/test'
 import { mkdirSync, writeFileSync } from 'node:fs'
 const [dir, n = '200', first = '1', kind = 'usual'] = process.argv.slice(2), PAGES = 6, rows = [], began = Date.now()

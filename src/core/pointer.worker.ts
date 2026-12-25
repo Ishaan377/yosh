@@ -12,7 +12,8 @@ const post = (m: FromPointer) => (self as unknown as Worker).postMessage(m)
 let session: Promise<ort.InferenceSession> | undefined
 
 async function load(): Promise<ort.InferenceSession> {
-  const s = await ort.InferenceSession.create('/models/pointer.onnx', { executionProviders: ['wasm'], graphOptimizationLevel: 'all' })
+  const s = await ort.InferenceSession.create('/models/pointer.onnx?2', { // the number makes browsers fetch a new model instead of keeping last week's
+    executionProviders: ['wasm'], graphOptimizationLevel: 'all' })
   await s.run({ [s.inputNames[0]!]: new ort.Tensor('float32', new Float32Array(3 * 384 * 288), [1, 3, 288, 384]) }) // the first run is slow, so spend it here
   return s
 }
