@@ -6,11 +6,14 @@
   "description": "Did you turn off the stove? Point at it, say it out loud, and an AI checks the spot. A habit from Japan's railways, for your home.",
   "license": "MIT",
   "scripts": {
+    "predev": "node scripts/speech-model.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/speech-model.mjs",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "start": "node --env-file-if-exists=.env.local scripts/serve.mjs"
+    "start": "node --env-file-if-exists=.env.local scripts/serve.mjs",
+    "phone": "npm run build && node --env-file-if-exists=.env.local scripts/phone.mjs"
   },
   "engines": {
     "node": ">=20.19"

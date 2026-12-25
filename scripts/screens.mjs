@@ -12,7 +12,7 @@ const three = [moment('home', 'stamp1', 0.6), moment('home', 'ticket', 2.8), mom
 await Promise.all([
   (async () => {
     const p = await page(); await p.goto(U); await p.waitForTimeout(5000); await p.screenshot({ path: `${out}/1-cover.png` }); await p.screenshot({ path: 'docs/home.jpg', type: 'jpeg', quality: 88 })
-    await p.evaluate(() => document.querySelectorAll('.ride-map button')[1].click()); await p.waitForTimeout(2600); await p.screenshot({ path: `${out}/4-ride.png` })
+    await p.evaluate(() => document.querySelectorAll('.ride-map button')[1].click()); await p.waitForTimeout(6500); await p.screenshot({ path: `${out}/4-ride.png` })
     await p.evaluate(() => { const s = document.querySelector('.same-hand'); scrollTo(0, s.getBoundingClientRect().top + scrollY - 40) }); await p.waitForTimeout(3200); await p.screenshot({ path: `${out}/8-train-to-home.png` })
     await p.evaluate(() => document.querySelector('.finger').scrollIntoView({ behavior: 'instant' })); await p.waitForTimeout(900); await p.screenshot({ path: `${out}/7-finger.png` })
   })(),

@@ -35,11 +35,14 @@ async function look(p, where) {
     if (worst < (t.big ? 3 : 4.5)) note(`contrast ${worst.toFixed(1)} on "${t.t}"`, where)
   }
 }
+/** Until the page has stopped gliding and the ride has caught up. */
+const rest = async (p) => { for (let y = -1, now = 0; y !== now; ) { y = now; await p.waitForTimeout(350); now = await p.evaluate(() => scrollY) } await p.waitForTimeout(600) }
 const SIZES = (process.env.SIZES ?? '320x568,360x640,393x659,390x844,768x1024,844x390,1280x800,1920x1080').split(',').map((s) => s.split('x').map(Number)).map(([w, h]) => [w, h, w < 500 ? 2 : 1, w < 1000])
 await Promise.all(SIZES.map(async ([w, h, d, m]) => {
   const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: d, isMobile: m, hasTouch: m, permissions: ['camera', 'microphone'] }), p = await c.newPage(), n = `${w}x${h}`; p.on('pageerror', (e) => note('ERROR ' + e.message.slice(0, 120), n))
   await p.goto(base + '/'); await p.waitForTimeout(2600); await look(p, `${n} home`)
-  for (let i = 0; i < 4; i++) { await p.evaluate((k) => document.querySelectorAll('.ride-map button')[k]?.click(), i); await p.waitForTimeout(1900); await look(p, `${n} stop ${i + 1}`) }
+  for (let i = 0; i < 4; i++) { await p.evaluate((k) => document.querySelectorAll('.ride-map button')[k]?.click(), i); await rest(p); await look(p, `${n} stop ${i + 1}`) }
+  for (const k of [6, 11, 28, 36, 48, 54, 69, 75, 89]) { await p.evaluate((k) => { const t = document.querySelector('.ride'); scrollTo(0, t.offsetTop + (k / 100) * (t.offsetHeight - innerHeight)) }, k); await p.waitForTimeout(700); await look(p, `${n} ${k}% of the ride`) }
   for (const s of ['.lines', '.same-hand', '.own', '.mornings', '.finger', '.score', '.foot']) { await p.evaluate((q) => document.querySelector(q).scrollIntoView({ block: 'start', behavior: 'instant' }), s); await p.waitForTimeout(350); await look(p, `${n} ${s}`) }
   for (const r of ['run', 'sample', 'practice', 'how', 'test']) { await p.goto(base + '/#/' + r); await p.waitForTimeout(700); await look(p, `${n} ${r}`) }
   await p.goto(base + '/#/test'); await p.getByRole('button', { name: 'Start the first morning' }).click({ timeout: 8000 }); await p.waitForTimeout(250); await look(p, `${n} morning`); for (let i = 0; i < 14; i++) { await p.keyboard.press('Space'); await p.waitForTimeout(40) } await p.waitForTimeout(700); await look(p, `${n} verdict`)

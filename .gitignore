@@ -23,3 +23,5 @@ tests/fixtures/speech-many
 
 .unslop-anything
 tests/fixtures/speech-names
+.phone
+public/models/moonshine-tiny

@@ -68,7 +68,9 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 2px
 @keyframes lands { from { transform: scale(2.1) rotate(-3deg); opacity: 0 } 45% { opacity: 1 } }
 
 /* ------------------------------------------------------------------ Home: the ride */
-.ride { position: relative; color: var(--ink) }
+/* How long the ride is comes from src/core/ride-score.json. A finger covers more ground than a wheel, so it is shorter on phones. */
+.ride { position: relative; color: var(--ink); height: calc(100svh + var(--ride, 0px)) }
+@media (pointer: coarse) { .ride { height: calc(100svh + var(--ride, 0px) * .74) } }
 .ride-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--cab) }
 .ride-stage picture, .ride-stage canvas { position: absolute; inset: 0; width: 100%; height: 100% }
 .ride-stage picture img { width: 100%; height: 100%; object-fit: cover }
@@ -85,14 +87,22 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 2px
 .stop-words h2 { font-size: clamp(3rem, 7vw, 6rem); display: flex; align-items: center; gap: .24em; line-height: .95 }
 .stop-words h2 .signal { width: .44em; flex: none }
 .stop-words p { font-size: 1.24rem; line-height: 1.42; max-width: 29rem }
-.ride-shade { position: absolute; inset: 34% 0 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .35s linear; background: linear-gradient(to top, #12241cf0 0%, #12241ce3 20%, #12241cbd 38%, #12241c80 56%, #12241c3d 74%, #12241c12 89%, transparent) }
+/* The two shades are never quite invisible. That way the graphics card prepares them while the page is idle, and the ride doesn't stop for it. */
+.ride-shade { position: absolute; inset: 34% 0 0; z-index: 1; pointer-events: none; opacity: .004; will-change: opacity; transition: opacity .35s linear; background: linear-gradient(to top, #12241cf0 0%, #12241ce3 20%, #12241cbd 38%, #12241c80 56%, #12241c3d 74%, #12241c12 89%, transparent) }
 .at-stop .ride-shade { opacity: 1 }
 .ride-stage .bar-end { border-radius: 3px; padding-left: 1rem; margin-right: -.6rem; transition: background-color .25s linear } .moving .bar-end { background: var(--enamel) }
 .ride-map { position: absolute; z-index: 3; left: var(--edge); right: var(--edge); bottom: max(1.1rem, env(safe-area-inset-bottom)); display: flex; list-style: none; margin: 0; padding: 0; color: var(--enamel) }
+/* Where the opening words need it, a little morning haze lies behind them. It lifts when the ride begins. */
+.ride-stage::before { content: ''; position: absolute; z-index: 1; pointer-events: none; transition: opacity .35s linear } .ride-stage.moving::before { opacity: 0 }
+/* A soft dark strip keeps the names of the stops readable, whatever passes behind them. */
+.ride:not(.clear) .ride-stage:not(.moving)::after { opacity: .004 } .ride:not(.clear) .ride-stage.moving::after { opacity: var(--map, 1) }
+.ride:not(.clear) .ride-stage::after { content: ''; position: absolute; z-index: 1; inset: auto 0 0; height: 8.5rem; pointer-events: none; will-change: opacity; transition: opacity .35s linear; background: linear-gradient(to top, #12241ce0 0%, #12241cc9 34%, #12241c8a 56%, #12241c42 76%, #12241c12 91%, transparent) }
+.moving .ride-map { opacity: var(--map, 1) }
 .ride-map li { flex: 1; min-width: 0 }
 .ride-map button { font: inherit; font-weight: 600; font-size: 1rem; color: inherit; width: 100%; text-align: left; background: none; border: 0; cursor: pointer; padding: .55rem 0 .3rem; min-height: 48px; position: relative }
 .ride-map button::before, .ride-map button::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: #f4f3ea52 }
 .ride-map button::after { background: var(--enamel); transform: scaleX(var(--done, 0)); transform-origin: left }
+.ride-map .skip { flex: none; margin-left: .9rem } .ride-stage:not(.moving) .skip { visibility: hidden } .ride-map .skip button { min-width: 48px; text-align: center; text-decoration: underline; text-underline-offset: .28em; text-decoration-thickness: 2px } .ride-map .skip button::before, .ride-map .skip button::after { display: none }
 .stills { display: grid } .stills .ride-shade { opacity: 1 }
 .stills figure { margin: 0; position: relative; min-height: 78svh; display: grid; align-items: end; color: var(--enamel) }
 .stills figure > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
@@ -112,13 +122,20 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 2px
   .clear .opening-rest { display: flex; flex-direction: column-reverse; justify-content: flex-end; align-items: start } /* so that opening a proof never moves the buttons */
   .mornings.on-dark::before { inset: 0; background: radial-gradient(ellipse 62% 74% at 0% 100%, #12241cf5 0%, #12241ceb 24%, #12241ccf 44%, #12241c96 62%, #12241c4d 78%, #12241c17 91%, transparent) }
   .ride-shade { inset: 0; background: radial-gradient(ellipse 72% 92% at 0% 100%, #12241cf5 0%, #12241ceb 22%, #12241ccc 40%, #12241c96 57%, #12241c54 73%, #12241c1f 87%, transparent) }
-  .ride-map { right: auto; width: min(52vw, 50rem) }
+  .ride-map { right: auto; width: min(42vw, 46rem) }
+  .ride:not(.clear) .ride-stage::after { right: 20%; -webkit-mask-image: linear-gradient(to right, #000 58%, #0009 74%, transparent); mask-image: linear-gradient(to right, #000 58%, #0009 74%, transparent) }
+}
+/* On a small laptop or a tablet the words reach further into the picture. */
+@media (min-aspect-ratio: 95/100) and (max-width: 1100px) and (min-height: 521px) {
+  .ride-stage::before { inset: 0 0 24%; background: linear-gradient(to right, #b4beb0d9 0%, #b4beb0b8 28%, #b4beb066 42%, #b4beb01f 53%, transparent 61%); -webkit-mask-image: linear-gradient(#000 66%, transparent); mask-image: linear-gradient(#000 66%, transparent) } .ride-stage .bar-end { background: var(--enamel) }
+  .moving .ride-shade { background: radial-gradient(ellipse 90% 100% at 0% 100%, #12241cf5 0%, #12241ceb 26%, #12241cd1 44%, #12241c9c 60%, #12241c59 75%, #12241c1f 88%, transparent) }
 }
 @media (max-height: 520px) and (min-aspect-ratio: 95/100) {
   .extra { display: none } .opening { top: 4.1rem; width: 37vw; gap: .7rem } .opening h1 { font-size: 2.4rem } .answers button { font-size: 1.35rem; line-height: 1 } .opening .lead { font-size: 1rem; line-height: 1.35; max-width: 24rem } .opening-rest { gap: .7rem }
-  .ride-stage:not(.moving) .ride-shade { opacity: 1; background: linear-gradient(to right, #b4beb0 0%, #b4beb0f0 26%, #b4beb0b3 40%, #b4beb04d 52%, transparent 62%) } .ride-stage:not(.moving) .ride-map { display: none }
+  .ride-stage::before { inset: 0; background: linear-gradient(to right, #b4beb0 0%, #b4beb0f0 26%, #b4beb0b3 40%, #b4beb04d 52%, transparent 62%) } .ride-stage:not(.moving) .ride-map { display: none }
   .moving .ride-shade, .mornings.on-dark::before { background: linear-gradient(to right, #12241cf2 0%, #12241ce8 40%, #12241cbf 58%, #12241c66 74%, transparent 90%) }
-  .stop-words { bottom: 4.6rem; width: 50vw } .stop-words h2 { font-size: 2.8rem }
+  .moving .ride-shade { background: linear-gradient(to right, #12241cf0 0%, #12241ce3 34%, #12241cb8 46%, #12241c6b 55%, #12241c29 64%, transparent 74%) }
+  .stop-words { bottom: 4.6rem; width: 39vw } .stop-words h2 { font-size: 2.6rem } .ride-map { width: 42vw } .ride-map .skip { margin-left: .4rem }
 }
 
 /* An iPhone shows about 390 by 660 once Safari's bars are there. */

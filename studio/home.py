@@ -10,6 +10,7 @@ from mathutils import Euler, Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 R = math.radians
 sys.path.insert(0, HERE)
+import ridepath as P
 import glove as G
 
 random.seed(4)
@@ -402,48 +403,34 @@ def apply(s, tick=0):
 # ---------------------------------------------------------------- the ride
 TALL = {"hero": ((TRACK, -0.42, 1.27), (TRACK + 0.62, 9, 1.0), 20), "stove": ((-0.40, 1.02, 1.62), (0.50, 2.36, 0.98), 20), "tap": ((-0.40, 2.66, 1.60), (0.52, 3.98, 0.98), 20), "lamp": ((-0.36, 4.60, 1.46), (0.30, 6.25, 1.52), 20), "door": ((TRACK - 0.05, 6.55, 1.42), (TRACK + 0.10, 9, 1.18), 20)}
 OUT = ((TRACK, 8.45, 1.42), (TRACK, 11, 1.38))
-TRAVEL, REACH, HOLD, LEAVE = 14, 8, 8, 6  # in pictures
 
 
-def plan():
-    """For every picture: where the eye is between two stops, how far in the hand is, and what is still on."""
-    order = ["stove", "tap", "lamp", "door"]; rows = []; on = {"stove": 1.0, "tap": 1.0, "lamp": 1.0, "door": 0.0, "lock": 0.0}; go = {k: False for k in order}; add = lambda **k: rows.append({**on, "go": dict(go), **k})
-    for i in range(LEAVE): add(a="hero", b="stove", mix=ease(i / 26), hand="stove", inn=1 - ease(i / (LEAVE - 1)), jab=0)
-    prev = "hero"
-    for k in order:
-        first = LEAVE if prev == "hero" else 0
-        for i in range(first, TRAVEL + (12 if prev == "hero" else 0)): n = TRAVEL + (12 if prev == "hero" else 0); add(a=prev, b=k, mix=ease(i / n), hand=k, inn=ease((i - n + 5) / (REACH + 4)), jab=0)
-        for i in range(REACH - 1): add(a=k, b=k, mix=1, hand=k, inn=ease((i + 5) / (REACH + 4)), jab=0)
-        for i in range(HOLD):
-            if i == 2:
-                go[k] = True
-                if k == "door": on["lock"] = 1.0
-                else: on[k] = 0.0
-            half = {k: 0.45} if i == 2 and k != "door" else {}; add(**{**half, "a": k, "b": k, "mix": 1, "hand": k, "inn": 1, "jab": math.sin(math.pi * min(1, i / 4))})
-        for i in range(LEAVE): add(a=k, b=k, mix=1, hand=k, inn=1 - ease((i + 1) / LEAVE), jab=0)
-        prev = k
-    on["lock"] = 0.0
-    for i in range(16): f = (i + 1) / 16; add(a="door", b="out", mix=ease(max(0, f - 0.25) / 0.75), hand="door", inn=0, jab=0, door=ease(f / 0.7), glow=ease((f - 0.35) / 0.65))
-    return rows
+def moment(plan, stops, x):
+    """Everything that isn't the camera, at a scroll position: the hand, the flame, the water, the lamp, the lock and the door."""
+    on = {"stove": 1.0, "tap": 1.0, "lamp": 1.0, "door": 0.0, "lock": 0.0}; go = {k: False for k in STOPS}; hand, inn, jab = "stove", 1 - ease((x - 20) / 270), 0.0
+    for s in stops:
+        k, a, done = s["id"], s["from"], s["done"]; off = ease((x - done + 12) / 60); go[k] = x >= done + 6
+        if k == "door": on["lock"] = off
+        else: on[k] = 1 - off
+        if a - 60 < x < s["to"] + 120: hand = k; inn = ease((x - a + 10) / 230) * (1 - ease((x - a - P.OUT) / 230)); jab = math.sin(math.pi * min(1, max(0, (x - done + 80) / 150)))
+    p = plan[-1]; f = (x - p["from"]) / (p["to"] - p["from"])
+    if f > 0: on["lock"] = 1 - ease(f / 0.08); on["door"] = ease((f - 0.05) / 0.62)
+    return {**on, "go": go}, hand, inn, jab, ease((f - 0.42) / 0.56)
 
 
 def ride(folder, w, h, samples, only=None):
-    cams = {**(TALL if h > w else CAMERAS), "out": (*OUT, 22)}; rows = plan(); build({"stove": 1, "tap": 1, "lamp": 1}); engine(w, h, samples); eye = camera(*cams["hero"]); root, J = G.make(); s = bpy.context.scene; print("pictures", len(rows))
-    for i, p in enumerate(rows):
-        if only is not None and i not in only: continue
-        (a0, a1, m0), (b0, b1, m1) = cams[p["a"]], cams[p["b"]]; k = p["mix"]; bob = 0.006 * math.sin(i * 0.9) * (1 if 0 < k < 1 else 0); at = Vector(a0).lerp(Vector(b0), k) + Vector((0, 0, bob))
-        # look ahead down the track while moving, then turn to the stop
-        d0, d1 = (Vector(a1) - Vector(a0)).normalized(), (Vector(b1) - Vector(b0)).normalized(); mid = (Vector((TRACK, 9, 1.2)) - at).normalized(); q = d0.lerp(mid, min(1, k * 2.2)) if k < 0.45 else d0.lerp(mid, 1).lerp(d1, (k - 0.45) / 0.55)
-        camera(at, at + q.normalized(), m0 + (m1 - m0) * k); bpy.context.view_layer.update(); apply(p, i)
-        seen = p["inn"] > 0.01
+    """The pictures you scroll through. Where the camera is for each of them is worked out in ridepath.py."""
+    tall = h > w; cams = P.TALL if tall else P.WIDE; plan, _, stops, at, _ = P.write(); build({"stove": 1, "tap": 1, "lamp": 1}); engine(w, h, samples); eye = camera(*cams["hero"]); root, J = G.make(); sc = bpy.context.scene; print("pictures", len(at))
+    for i, x in enumerate(at):
+        if (only is not None and i not in only) or os.path.exists(f"{folder}/{i:03d}.png"): continue
+        x = float(x); leg, s = P.where(plan, x); e, d, mm = P.pose(cams, leg["leg"], s); e = Vector(e); camera(e, e + Vector(d), mm); bpy.context.view_layer.update(); state, hand, inn, jab, glow = moment(plan, stops, x); apply(state, i); seen = inn > 0.01
         for o in root.children: o.hide_render = not seen
-        if seen: G.aim(root, J, eye, TARGETS[p["hand"]], (0.42, -0.80) if h > w else (0.66, -0.66), inn=p["inn"], jab=p["jab"], depth=0.52 if h > w else 0.60, gap={"tap": 0.17, "lamp": 0.13}.get(p["hand"], 0.085))
-        s.view_settings.exposure = 3.4 * p.get("glow", 0) ** 2; s.render.filepath = f"{folder}/{i:03d}.png"; bpy.ops.render.render(write_still=True)
+        if seen: G.aim(root, J, eye, TARGETS[hand], (0.42, -0.80) if tall else (0.66, -0.66), inn=inn, jab=jab, depth=0.52 if tall else 0.60, gap={"tap": 0.17, "lamp": 0.13}.get(hand, 0.085))
+        sc.view_settings.exposure = 3.4 * glow ** 2; sc.render.filepath = f"{folder}/{i:03d}.png"; bpy.ops.render.render(write_still=True)
 
 
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:]
-    if args[0] == "plan": print("PICTURES", len(plan()), [i for i, p in enumerate(plan()) if p["jab"] > 0.99])
     if args[0] == "ride":
         only = None if len(args) < 6 else (set(range(*[int(v) for v in args[5].split(":")])) if ":" in args[5] else {int(v) for v in args[5].split(",")})
         os.makedirs(args[1], exist_ok=True); ride(args[1], int(args[2]), int(args[3]), int(args[4]), only)
