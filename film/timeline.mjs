@@ -14,8 +14,10 @@ const cue = (sound, at) => sounds.push({ sound, at: +at.toFixed(2) })
 const call = (id, look, from, at) => { const start = at + (look - 0.75 - len[id]) - from; cues.push({ id, start: +start.toFixed(2), end: +(start + len[id]).toFixed(2), text: text[id], own: true }) }
 
 scene('hook', (s) => { cue('door', s + 1.17); t = s + 1.7; say('n1', 0); say('n2', 0.45); t = s + REEL.flame }, 0, 0)
+// Back to the stove, back to the door, and again, faster and faster.
+scene('who', () => { say('n18', 0.3); t += 0.35; const back = t; say('n19', 0.15); for (const d of [0, 1.2, 2.2, 3, 3.6, 4.1, 4.5]) cue('tick', back + d) }, 0, 0.7)
 scene('trains', (s) => { say('n3', 0.2); cues.push({ id: 'u8', start: s + 11.25, end: s + 11.25 + len.u8, text: text.u8, own: true }); cue('point', s + 3.2); cue('point', s + 10.7); t = s + REEL.cab }, 0, 0)
-scene('title', (s) => { cue('chime', s); say('n4', 0.75); t = s + REEL.hall }, 0, 0)
+scene('title', (s) => { cue('chime', s); say('n4', 0.75); t = Math.max(t + 0.5, s + REEL.hall) }, 0, 0)
 scene('run', () => {
   // The phone waits, camera on, while the narrator explains. Then the first stop plays in real time.
   const from = Math.max(home.ring1 + 0.2, home.look1 - len.u1 - 1.3); play('home', from, from + 0.01); say('n5', 0.3); t += 0.25

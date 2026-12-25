@@ -13,8 +13,28 @@ export function How() {
     <main>
       <Bar here="how" />
       <article className="page doc">
-        <h1>How Yosh checks</h1>
-        <p className="lead">Three signals have to agree before you get a stamp. You give two of them. The AI only ever gives the third.</p>
+        <h1>Why Yosh exists</h1>
+        <p className="lead">Everybody forgets whether they did the thing they do every day. Yosh is built for that one moment.</p>
+        <section>
+          <h2>The problem</h2>
+          <div>
+            <p>With a routine, your memory has to tell <a href="https://doi.org/10.1186/1471-244X-3-9">meaning to do it from having done it</a>. If you lock the door on autopilot, there’s hardly anything to remember.</p>
+            <p>So people go back and check. When researchers had students check a real stove again and again, their memory of it <a href="https://doi.org/10.1016/j.brat.2005.02.005">became less vivid, and they trusted it less</a>. An <a href="https://doi.org/10.1016/s0005-7967(02)00012-8">earlier study</a> with a stove on a screen found the same.</p>
+            <p>For some people that’s every day. <a href="https://www.cdc.gov/adhd/signs-symptoms/index.html">Forgetting the details of daily routines</a> is one of the signs of ADHD. That’s why Yosh asks for one check you can’t do half asleep, and keeps the answer for later. It hasn’t been tested as a treatment for anything.</p>
+          </div>
+        </section>
+        <section>
+          <h2>Where the idea comes from</h2>
+          <div>
+              <img className="doc-pic" src="/art/cut-train.webp" alt="A train driver’s view: a white-gloved hand points at a green signal beside the track." loading="lazy" width="1920" height="1080" />
+            <p>Japanese railway crews began calling signals aloud over a century ago, and added pointing in the late 1920s. Japan’s Railway Technical Research Institute found that errors fall to one-sixth (<a href="https://www.nippon.com/en/japan-topics/g02575/">Nippon.com</a>). “Yosh!” is what people often shout in Japan when a check is done: all good!</p>
+            <p>An earlier project by <a href="https://github.com/yorifuji/YubisashiClassifier">yorifuji</a> detected the pointing gesture with an Apple Watch.</p>
+          </div>
+        </section>
+        <section>
+          <h2>How it checks</h2>
+          <div><p>Three signals have to agree before you get a stamp. You give two of them. The AI only ever gives the third.</p></div>
+        </section>
         <ul className="signals">{SIGNALS.map((s) => <li key={s.name}><img src="/art/bulb-green.webp" alt="" width="84" height="84" /><div><h2>{s.name}</h2><p>{s.text}</p></div></li>)}</ul>
         <section>
           <h2>What the AI is allowed to do</h2>
@@ -68,14 +88,6 @@ export function How() {
           <h2>Privacy</h2>
           <div>
             <p>Your finger and your voice are read in your browser and go nowhere. One photo per check is sent to Adaption’s AI service to be read, and so is the text if you ask for your own line. Yosh has no accounts and keeps nothing on a server. Your record stays in this browser and is deleted after a day.</p>
-          </div>
-        </section>
-        <section>
-          <h2>Where the idea comes from</h2>
-          <div>
-              <img className="doc-pic" src="/art/cut-train.webp" alt="A train driver’s view: a white-gloved hand points at a green signal beside the track." loading="lazy" width="1920" height="1080" />
-            <p>Japanese railway crews began calling signals aloud over a century ago, and added pointing in the late 1920s. Japan’s Railway Technical Research Institute found that errors fall to one-sixth (<a href="https://www.nippon.com/en/japan-topics/g02575/">Nippon.com</a>). “Yosh!” is what people often shout in Japan when a check is done: all good!</p>
-            <p>An earlier project by <a href="https://github.com/yorifuji/YubisashiClassifier">yorifuji</a> detected the pointing gesture with an Apple Watch.</p>
           </div>
         </section>
         <a className="btn" href="#/run">Check my home</a>

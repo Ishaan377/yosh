@@ -31,6 +31,13 @@ export function Film({ t, line, shots, hands, reels }: Props) {
       const q = cue('n1').start + 2.55
       picture = <>{reel('flame')}<div className="shade" style={shown(go(t, q - 0.3, 0.6))} /><h1 className="big low" style={wipe(go(t, q, 0.7))}>Did I turn off the stove?</h1></>; break
     }
+    case 'who': {
+      const adhd = cue('n18').start + 2.0, cuts = line.sounds.filter((s) => s.sound === 'tick' && s.at >= a && s.at < scene.end), n = cuts.filter((s) => s.at <= t + 0.001).length, stove = n % 2 === 1
+      picture = n
+        ? <><img className="full" src={`${A}/ride/${stove ? 'n112' : 'n376'}.jpg`} alt="" style={{ scale: String(1.02 + (t - cuts[n - 1]!.at) * 0.03) }} /><div className="shade" /><h1 className="big low">{stove ? 'Is it off?' : 'Is it locked?'}</h1><p className="source" style={{ ...shown(go(t, cue('n19').start + 2.6, 0.4)), bottom: 'auto', top: 54, color: '#13211b' }}>van den Hout and Kindt, 2003; Radomsky et al., 2006</p></>
+        : <><img className="full" src={`${A}/ride/n332.jpg`} alt="" style={{ scale: String(1.03 + (t - a) * 0.008) }} /><div className="shade strong" /><h1 className="big low two"><span style={wipe(go(t, cue('n18').start, 0.5))}>It happens to everybody.</span><span style={wipe(go(t, adhd, 0.6))}>With ADHD, maybe every day.</span></h1></>
+      break
+    }
     case 'trains': { const s = cue('n3').end - 2.5; picture = <>{reel('cab')}<p className="source" style={shown(go(t, s, 0.4))}>Railway Technical Research Institute, Japan</p></>; break }
     case 'title': picture = reel('hall'); break
     case 'run': {
@@ -96,8 +103,8 @@ export function Film({ t, line, shots, hands, reels }: Props) {
           {reel('out')}<div className="shade" style={shown(go(t, n.start, 0.5) * (1 - go(t, yosh + 1.2, 0.5)))} />
           {t < yosh && <h1 className="big low" style={wipe(go(t, n.start + 0.6, 0.6))}>Did you turn off the stove?</h1>}{t >= yosh && t < yosh + 1.7 && <h1 className="big low yosh" style={shown(1 - go(t, yosh + 1.25, 0.45))}>Yosh!</h1>}
           <div className="full day" style={shown(both((t - a - 7.3) / 0.7))} />
-          {t >= card && <div className="end-sign" style={{ translate: `0 ${(1 - k) * -560}px`, rotate: `${swing}deg` }}><i /><i /><div className="end-board"><b>Yosh</b><span lang="ja">ヨシ！</span><em /><small>Point at it, say it out loud, and an AI checks the spot.</small></div><span className="sig"><img src={`${A}/lamps/signal-off.png`} alt="" /><img src={`${A}/lamps/signal-green.png`} alt="" /></span></div>}
-          <p className="credits" style={shown(go(t, card + 0.9, 0.6))}>Made for SLAY HACKS 2026. Everything you saw the app do was recorded from the real app.<br />Hallway, train, glove and hands modelled in Blender. Photos in the recordings: Dquai, Hannes Grobe, Dietmar Rabich and Ka23 13 (CC BY-SA 4.0), Stilfehler (CC0), from Wikimedia Commons.<br />The voices are computer-made (Kokoro).</p>
+          {t >= card && <div className="end-sign" style={{ translate: `0 ${(1 - k) * -560}px`, rotate: `${swing}deg` }}><i /><i /><div className="end-board"><b>Yosh</b><span lang="ja">ヨシ！</span><em /><small>For everyone who goes back to check the stove</small></div><span className="sig"><img src={`${A}/lamps/signal-off.png`} alt="" /><img src={`${A}/lamps/signal-green.png`} alt="" /></span></div>}
+          <p className="credits" style={shown(go(t, card + 0.9, 0.6))}>yosh-home.vercel.app. Made for SLAY HACKS 2026. Everything you saw the app do was recorded from the real app.<br />Hallway, train, glove and hands modelled in Blender. Photos in the recordings: Dquai, Hannes Grobe, Dietmar Rabich and Ka23 13 (CC BY-SA 4.0), Stilfehler (CC0), from Wikimedia Commons.<br />The voices are computer-made (Kokoro).</p>
         </>
       )
     }
@@ -106,7 +113,7 @@ export function Film({ t, line, shots, hands, reels }: Props) {
 }
 
 /** These are on the screen already, in large letters. */
-const BIG = new Set(['Did I turn off the stove?', 'So, did you turn off the stove?', 'Stove off?', 'Yes, at nine twenty-seven.'])
+const BIG = new Set(['It happens to everybody.', 'Did I turn off the stove?', 'So, did you turn off the stove?', 'Stove off?', 'Yes, at nine twenty-seven.'])
 
 /** What the narrator is saying, one sentence at a time. */
 function Caption({ t, cues }: { t: number; cues: Cue[] }) {

@@ -9,7 +9,7 @@ export function Bar({ here }: { here?: 'home' | 'how' }) {
     <header className="bar">
       <a className="plate" href="#/" aria-label="Yosh, home" aria-current={here === 'home' ? 'page' : undefined}>Yosh</a>
       <div className="bar-end">
-        <a className="link" href="#/how" aria-current={here === 'how' ? 'page' : undefined}>How it works</a>
+        <a className="link" href="#/how" aria-current={here === 'how' ? 'page' : undefined}>Why and how</a>
         <button className="icon-btn" aria-pressed={mute} aria-label={mute ? 'Sound is off. Turn it on' : 'Sound is on. Turn it off'} onClick={() => { setMuted(!mute); setMute(!mute) }}><SoundIcon off={mute} /></button>
       </div>
     </header>

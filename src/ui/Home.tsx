@@ -16,18 +16,19 @@ export function Home() {
   return (
     <main>
       {done.length ? <Clear><Answers marks={done} onClear={() => { clearRuns(); setRuns([]) }} /></Clear> : <Ride bar={<Bar here="home" />} opening={<Question />} />}
-      <Lines />
+      <Who />
       <section className="part same-hand">
-        <h2>The same hand, at home</h2>
-        <p>Drag the lamp. On the left, a train driver points at a signal, as crews in Japan have done for about a century. On the right, it’s your hallway.</p>
+        <h2>Where the idea comes from</h2>
+        <p>Train drivers do the same few things all day, and one signal missed on autopilot can cost lives. So Japan’s crews began to call every signal out loud over a century ago, and later to point at it too. They still do. Drag the lamp to bring it home.</p>
         <TrainToHome />
       </section>
+      <Lines />
       <OwnLine line={own} onLine={setOwn} />
       <section className="mornings on-dark">
         <picture><source media="(max-aspect-ratio: 95/100)" srcSet="/test/teaser-tall.webp" /><img src="/test/teaser-wide.webp" alt="A hallway kitchen in the morning, seen on the way out. The tap has been left running." loading="lazy" /></picture>
         <div>
-          <h2>Fourteen mornings</h2>
-          <p>You’re leaving for work. Glance down the hallway and go. On one of the mornings, something has been left on or open.</p>
+          <h2>Think you’d notice anyway?</h2>
+          <p>Fourteen mornings, one glance down the hallway each. On one of them, something has been left on or open.</p>
           <a className="btn plain-btn" href="#/test">Take the 30-second test</a>
         </div>
       </section>
@@ -56,15 +57,39 @@ function Clear({ children }: { children: ReactNode }) {
   )
 }
 
+/** The first words anyone reads: who it's for, what goes wrong, and what Yosh does about it. */
 function Question() {
   return (
     <>
-      <h1>Did you turn off the stove?</h1>
+      <h1>For everyone who goes back to check the stove</h1>
       <div className="opening-rest">
-        <p className="lead">Japanese train crews point at every signal and say it out loud. <span className="extra">It sounds silly, and it cuts mistakes to about a sixth. </span>Yosh brings the habit home: you point and say it, and an AI checks the spot.</p>
+        <p className="lead">If you have ADHD or just a busy head, you know it: you did it on autopilot, and now you can’t remember. <span className="extra">Yosh borrows a trick from Japan’s train drivers. </span>You point at the stove, say it’s off, and an AI checks too. Later, you can look it up.</p>
         <div className="go"><a className="btn" href="#/run">Check my home</a><a className="link" href="#/sample">Watch a sample run</a></div>
       </div>
     </>
+  )
+}
+
+const PEOPLE = [
+  { who: 'People with ADHD', why: <>Forgetting the details of daily routines is <a href="https://www.cdc.gov/adhd/signs-symptoms/index.html">one of its signs</a>. Pointing and saying it out loud is hard to do without noticing.</> },
+  { who: 'People who keep going back', why: 'Yosh keeps the time and the photo for a day. When the doubt comes, you look at your phone and keep walking.' },
+  { who: 'People with too much going on', why: 'Kids, bags, a train to catch. Your hand locks the door while your head is already at work.' },
+  { who: 'People who lock up for others', why: 'A café, a school lab, your grandmother’s house. Describe it, and Yosh writes the list.' },
+]
+
+function Who() {
+  return (
+    <section className="part who">
+      <div>
+        <h2>Who needs this?</h2>
+        <ul className="track">{PEOPLE.map((p) => <li key={p.who}><h3>{p.who}</h3><p>{p.why}</p></li>)}</ul>
+        <p className="care">If checking already takes over your day, more checking tends to feed the doubt. Then a doctor can help more than an app.</p>
+      </div>
+      <figure>
+        <img src="/art/answer.webp" alt="Yosh on a phone, later that day: Stove off? Yes, 9:27 AM. Tap off? Yes. Lights off? Yes. Door locked? Yes. Below it, the photo of the stove." width="760" height="1645" loading="lazy" />
+        <figcaption>On the bus, when the doubt comes back</figcaption>
+      </figure>
+    </section>
   )
 }
 
@@ -104,7 +129,7 @@ function Lines() {
   const show = (li: HTMLElement | null) => { if (!li || !box.current || !glove.current) return; const a = li.getBoundingClientRect(), b = box.current.getBoundingClientRect(); glove.current.style.setProperty('--at', `${a.top - b.top + a.height / 2}px`) }
   return (
     <section className="part lines" ref={box}>
-      <h2>Where are you going?</h2>
+      <h2>Try it</h2>
       <ul>{LINES.map((l, i) => <li key={l.to} ref={i ? undefined : (li) => { requestAnimationFrame(() => show(li)) }} onPointerEnter={(e) => show(e.currentTarget)} onFocus={(e) => show(e.currentTarget)}><a href={l.to}><strong>{l.name}</strong><span>{l.what}</span></a></li>)}</ul>
       <img className="pointer" ref={glove} src="/art/glove.webp" alt="" loading="lazy" />
     </section>

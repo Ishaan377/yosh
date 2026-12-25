@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { between, captionAt, closest, follow, LENGTH, loadOrder, mapAt, pictureAt, PICTURES, scrollTo, settled, STOPS } from '../core/ride.ts'
-import { Signal } from './StationSign.tsx'
 
-/** Four stops on the way out, and what Yosh does at each of them. */
+/** The story on the way to the front door: the habit, the doubt, where the idea comes from, and what Yosh does with it. */
 const WORDS = [
-  { name: 'Stove', call: 'Stove off!', text: 'You point with one finger. A small AI model that we trained finds it, on your phone.' },
-  { name: 'Tap', call: 'Tap off!', text: 'You say it out loud. Your phone listens for the right words, and for the dangerous opposite.' },
-  { name: 'Lights', call: 'Lights off!', text: 'A second AI looks at one photo of the exact spot, and tells you what it sees.' },
-  { name: 'Door', call: 'Door locked!', text: 'If it sees a flame or an open door, it stops you. It can never say yes for you.' },
+  { name: 'Habit', title: 'You do it on autopilot', text: 'Stove, tap, lights, door. You’ve done it so often that your head is already somewhere else.' },
+  { name: 'Doubt', title: 'Then you can’t remember', text: 'So you go back and check, and check again. In an experiment with a real stove, people who kept checking trusted their memory less, not more.' },
+  { name: 'Idea', title: 'Train drivers have a trick', text: 'In Japan they point at every signal and say out loud what they see. It looks silly, but it wakes you up: mistakes fall to about a sixth.' },
+  { name: 'Yosh', title: 'Yosh brings it home', text: 'You point at the door and say “Door locked!” An AI takes a second look. It can stop you, but it can never say yes for you.' },
 ]
 const file = (tall: boolean, i: number) => `/ride/${tall ? 'tall' : 'wide'}/${String(i).padStart(3, '0')}.webp`
 const isTall = () => window.innerWidth / window.innerHeight < 0.95
@@ -34,7 +33,7 @@ function glide(to: number) {
 /** Draws the rendered hallway on one canvas and moves through it as the page scrolls. The page itself scrolls normally. */
 export function Ride({ bar, opening }: { bar: ReactNode; opening: ReactNode }) {
   const track = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), map = useRef<HTMLOListElement>(null)
-  const [at, setAt] = useState<{ stop: number; done: boolean } | null>(null), [moving, setMoving] = useState(false)
+  const [at, setAt] = useState<number | null>(null), [moving, setMoving] = useState(false)
   const words = useRef<(HTMLDivElement | null)[]>([]), front = useRef<HTMLDivElement>(null)
   const [still] = useState(calm), [tall, setTall] = useState(isTall) // a phone that is turned sideways gets the other set of pictures
 
@@ -75,7 +74,7 @@ export function Ride({ bar, opening }: { bar: ReactNode; opening: ReactNode }) {
         if (way) for (let k = 2; k < 9; k++) { const n = Math.round(p) + way * k; if (pics[n] && !unpacked.has(n)) { unpacked.add(n); void pics[n].decode().catch(() => undefined) } }
       }
       const c = captionAt(x)
-      setAt((old) => (old?.stop === c?.stop && old?.done === c?.done ? old : c && { stop: c.stop, done: c.done })); setMoving(x > 90)
+      setAt(c ? c.stop : null); setMoving(x > 90)
       // Never quite invisible: this way the browser prepares all four while the page is idle, and the ride doesn't stop for them.
       words.current.forEach((e, n) => { const o = c?.stop === n ? c.shown : 0; if (e) { e.style.opacity = String(Math.max(0.004, o)); e.style.transform = `translateY(${(1 - o) * 22}px)` } })
       if (front.current) { const f = 1 - clamp((x - 30) / 260); front.current.style.opacity = String(f); front.current.style.visibility = f < 0.02 ? 'hidden' : 'visible' }
@@ -104,20 +103,20 @@ export function Ride({ bar, opening }: { bar: ReactNode; opening: ReactNode }) {
     return (
       <>
         <section className="ride"><div className="ride-stage" style={{ position: 'relative' }}>{first}<div className="ride-shade" />{bar}<div className="opening">{opening}</div></div></section>
-        <div className="stills on-dark">{WORDS.map((w, i) => <figure key={w.call}><img src={file(isTall(), Math.round(pictureAt(scrollTo(i))))} alt="" loading="lazy" /><div className="ride-shade" /><figcaption className="stop-words" style={{ marginLeft: 'var(--edge)', left: 0 }}><h2><Signal light="green" />{w.call}</h2><p>{w.text}</p></figcaption></figure>)}</div>
+        <div className="stills on-dark">{WORDS.map((w, i) => <figure key={w.name}><img src={file(isTall(), Math.round(pictureAt(scrollTo(i))))} alt="" loading="lazy" /><div className="ride-shade" /><figcaption className="stop-words" style={{ marginLeft: 'var(--edge)', left: 0 }}><h2>{w.title}</h2><p>{w.text}</p></figcaption></figure>)}</div>
       </>
     )
   return (
     <section className="ride" ref={track} style={{ '--ride': `${LENGTH}px` } as CSSProperties}>
-      <div className={`ride-stage${moving ? ' moving' : ''}${at ? ' at-stop' : ''}`} ref={stage}>
+      <div className={`ride-stage${moving ? ' moving' : ''}${at !== null ? ' at-stop' : ''}`} ref={stage}>
         {first}
         <canvas ref={canvas} style={{ opacity: 0 }} aria-hidden="true" />
         <div className="ride-shade" />
         {bar}
         <div className="opening" ref={front}>{opening}</div>
-        {WORDS.map((w, i) => <div key={w.call} className={`stop-words${at?.stop === i ? ' here' : ''}`} ref={(e) => { words.current[i] = e }} style={{ opacity: 0.004 }} aria-hidden="true"><h2><Signal light={at && (at.stop > i || (at.stop === i && at.done)) ? 'green' : 'red'} />{w.call}</h2><p>{w.text}</p></div>)}
-        <ol className="ride-map on-dark" ref={map} aria-label="The four stops, and what happens at each">
-          {WORDS.map((w, i) => <li key={w.name}><button onClick={() => go(i)}>{w.name}<span className="sr">. {w.call} {w.text}</span></button></li>)}
+        {WORDS.map((w, i) => <div key={w.name} className={`stop-words${at === i ? ' here' : ''}`} ref={(e) => { words.current[i] = e }} style={{ opacity: 0.004 }} aria-hidden="true"><h2>{w.title}</h2><p>{w.text}</p></div>)}
+        <ol className="ride-map on-dark" ref={map} aria-label="The story of Yosh, in four parts">
+          {WORDS.map((w, i) => <li key={w.name}><button onClick={() => go(i)}>{w.name}<span className="sr">. {w.title}. {w.text}</span></button></li>)}
           <li className="skip"><button onClick={skip}>Skip<span className="sr"> the ride</span></button></li>
         </ol>
       </div>

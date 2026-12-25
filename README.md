@@ -1,12 +1,23 @@
 # Yosh
 
-**Did you turn off the stove?** &nbsp; [Open the app](https://yosh-home.vercel.app) · no camera needed for the [sample run](https://yosh-home.vercel.app/#/sample)
+**For everyone who goes back to check the stove.** &nbsp; [Open the app](https://yosh-home.vercel.app) · no camera needed for the [sample run](https://yosh-home.vercel.app/#/sample)
 
 ![Yosh's front page: a hallway kitchen with railway track in the floor, station signs for Stove, Tap, Lights and Door, and a white-gloved hand pointing at a burning gas stove](docs/home.jpg)
 
-Japanese train crews have a trick for doubts like that. They point at every signal and call it out loud ("signal, clear!"). It's called *shisa kanko*, pointing and calling, and Japan's Railway Technical Research Institute found that it cuts errors to about [one-sixth](https://www.nippon.com/en/japan-topics/g02575/).
+## Why it exists
 
-Yosh brings that habit home, with an AI as a second pair of eyes:
+**The problem.** You turn off the stove and lock the door every day, so you do it on autopilot. Ten minutes later you can't remember doing it. So you go back and check, and that doesn't even help for long: when researchers had people check a real stove again and again, [they trusted their memory less, not more](https://doi.org/10.1016/j.brat.2005.02.005) (Radomsky et al., 2006, after [van den Hout and Kindt, 2003](https://doi.org/10.1016/s0005-7967(02)00012-8)).
+
+**Who has it.** Everybody, now and then. But for some people it's every day:
+
+- People with ADHD. [Forgetting the details of daily routines](https://www.cdc.gov/adhd/signs-symptoms/index.html) is one of its signs.
+- People who keep going back, because the doubt never has an answer.
+- People with too much going on: kids, bags, a train to catch.
+- People who lock up for others: a café, a school lab, a grandmother's house.
+
+**Where the idea comes from.** Train drivers do the same few things all day, and one signal missed on autopilot can cost lives. Japan's crews point at every signal and call it out loud ("signal, clear!"). It's called *shisa kanko*, pointing and calling, and Japan's Railway Technical Research Institute found that it cuts errors to about [one-sixth](https://www.nippon.com/en/japan-topics/g02575/).
+
+**What Yosh does.** It brings that habit home, adds an AI as a second pair of eyes, and keeps the answer for when the doubt comes back:
 
 1. **Point** at the stove with one finger. A small model that we trained ourselves finds your finger, on your device.
 2. **Say** "Stove off!" A speech model, also on your device, checks that you said it, and that you didn't say the opposite.

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Did you turn off the stove? Point at it, say it out loud, and an AI checks the spot. A habit from Japan's railways, for your home.",
+  "description": "Do you go back to check the stove or the door? Point at it, say it out loud, and an AI takes a second look. A trick from Japan's train drivers, for busy heads at home.",
   "license": "MIT",
   "scripts": {
     "predev": "node scripts/speech-model.mjs",
